@@ -112,7 +112,6 @@ const $ = id => document.getElementById(id);
 const audio = $("audioPlayer"), video = $("videoPlayer");
 let records = [], tab = "audio";
 let currentUser = null, currentAdmin = null, downloadTasks = [];
-let pendingSignupEmail = null;
 let sectionRows = [], activeSectionId = null, sectionMediaIds = new Set();
 // Fila de reprodução independente da tela atual: quando uma playlist começa,
 // o player fica limitado aos IDs dela até outra música ser escolhida manualmente.
@@ -449,38 +448,18 @@ async function signUp(email,password,msgId){
   if(!email||!password){msg.textContent="Informe e-mail e senha.";return;}
   if(password.length<6){msg.textContent="A senha precisa ter pelo menos 6 caracteres.";return;}
   if(!db){msg.textContent="Supabase não está configurado.";return;}
-  msg.textContent="Criando conta e enviando código…";
+  msg.textContent="Criando sua conta…";
   const {data,error}=await db.auth.signUp({email,password});
   if(error){msg.textContent="Não foi possível criar a conta: "+error.message;return;}
-  if(data.session){currentUser=data.user;currentAdmin=null;await loadLibrary();await loadSections();openPanel("profile");$("profileMsg").textContent="Conta criada e verificada! Bem-vindo ao Flores Music.";return;}
-  pendingSignupEmail=email;
-  showSignupCodeForm(email);
-}
-function showSignupCodeForm(email){
-  const body=$("panelBody");
-  body.innerHTML=`<h4>Verifique seu e-mail</h4><p>Enviamos um código numérico para <strong>${escapeHTML(email)}</strong>. Digite o código para ativar sua conta.</p><label for="signupOtp">Código de verificação</label><input id="signupOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Digite o código recebido"><button class="primary wide" id="verifySignupCode" type="button">Verificar código</button><button class="wide" id="resendSignupCode" type="button">Enviar outro código</button><button class="wide" id="backSignup" type="button">Voltar</button><p id="profileMsg" class="muted" aria-live="polite"></p>`;
-  $("verifySignupCode").onclick=verifySignupCode;
-  $("resendSignupCode").onclick=resendSignupCode;
-  $("backSignup").onclick=()=>{pendingSignupEmail=null;openPanel("profile");};
-  $("signupOtp").focus();
-}
-async function verifySignupCode(){
-  const msg=$("profileMsg"),token=($("signupOtp").value||"").replace(/\s/g,"");
-  if(!pendingSignupEmail){msg.textContent="Solicite um novo código criando sua conta novamente.";return;}
-  if(!/^\d{6,8}$/.test(token)){msg.textContent="Digite o código numérico recebido por e-mail.";return;}
-  msg.textContent="Verificando código…";
-  const {data,error}=await db.auth.verifyOtp({email:pendingSignupEmail,token,type:"signup"});
-  if(error){msg.textContent="Código inválido ou expirado. Confira o código ou solicite outro.";return;}
-  currentUser=data.user;currentAdmin=null;pendingSignupEmail=null;
-  await loadLibrary();await loadSections();openPanel("profile");
-  $("profileMsg").textContent="E-mail verificado! Sua conta Flores Music está pronta.";
-}
-async function resendSignupCode(){
-  const msg=$("profileMsg");
-  if(!pendingSignupEmail){msg.textContent="Não há verificação pendente.";return;}
-  msg.textContent="Enviando outro código…";
-  const {error}=await db.auth.resend({type:"signup",email:pendingSignupEmail});
-  msg.textContent=error?"Não foi possível reenviar o código: "+error.message:"Novo código enviado! Confira sua caixa de entrada e o spam.";
+  if(data.session){
+    currentUser=data.user;currentAdmin=null;
+    await loadLibrary();await loadSections();openPanel("profile");
+    $("profileMsg").textContent="Conta criada! Bem-vindo ao Flores Music.";
+    return;
+  }
+  // O Supabase só cria a sessão imediatamente quando a confirmação de e-mail
+  // está desativada nas configurações de autenticação do projeto.
+  msg.textContent="A conta foi registrada, mas o Supabase ainda exige confirmação por e-mail. Para liberar o acesso direto, desative ‘Confirm email’ nas configurações de autenticação do Supabase e tente novamente.";
 }
 async function signInAdmin(email,password,msgId){
   const msg=$(msgId);if(!email||!password){msg.textContent="Informe o e-mail e a senha administrativa.";return;}
