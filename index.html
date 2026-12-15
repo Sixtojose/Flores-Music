@@ -33,6 +33,7 @@
     audio,video{width:100%;max-width:520px;accent-color:#a78bfa}video{display:block;margin:18px auto;max-height:55vh;background:#000;border-radius:16px}
     @media(max-width:600px){header{padding:13px 15px}header h1{font-size:16px;letter-spacing:1.7px}main{padding:18px 13px 150px}.hero{border-radius:21px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.item{border-radius:15px}.info{padding:11px}.player-inner{flex-wrap:wrap}.player audio{order:2;max-width:none;width:100%}.now{flex-basis:55%}.tabs button{min-width:88px;padding:11px 12px}}
 
+    .app-page[hidden]{display:none!important}.app-page{display:block}.app-page .hero{margin-top:2px}.muted{color:var(--muted)}#adminTopButton{margin-left:4px}.bottom-nav{grid-template-columns:repeat(5,minmax(0,1fr))}.game-board{display:grid;gap:7px;max-width:360px;margin:12px auto}.memory-grid{grid-template-columns:repeat(4,1fr)}.game-cell{min-height:66px;font-size:24px;font-weight:800;background:#202a41}.video-card video{width:100%;aspect-ratio:16/9;object-fit:cover;margin:0;border-radius:0}.video-card .info{padding:12px}.online-card img{width:100%;aspect-ratio:1;object-fit:cover}.app-page .upload-panel{margin-top:16px}
     .main-menu{display:none!important}.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:7px 4px calc(7px + env(safe-area-inset-bottom));background:#080d1af5;border-top:1px solid #34415f;backdrop-filter:blur(18px)}
     .bottom-nav button{min-width:0;padding:8px 3px;border:0;border-radius:8px;background:transparent;color:#dbe4f5;font-size:10px;line-height:1.2;white-space:normal;overflow-wrap:anywhere}
     .bottom-nav button.active{background:#28345a;color:#fff}.bottom-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}.bottom-nav .nav-symbol{font-size:23px;line-height:1.1}.bottom-nav button:first-child .nav-symbol{font-size:30px}.playlist-area{margin:18px 0 22px}.playlist-heading{font-size:19px;margin:0 0 12px}.playlist-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.playlist-card{display:flex;align-items:center;gap:10px;min-width:0;min-height:76px;padding:0;background:#292929;border:0;border-radius:8px;text-align:left;overflow:hidden}.playlist-card.active{outline:2px solid #22c55e;background:#333}.playlist-cover{width:76px;height:76px;flex:0 0 76px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;overflow:hidden;background:#343434}.playlist-cover img{width:100%;height:100%;object-fit:cover;min-width:0;min-height:0}.playlist-cover .cover-fallback{grid-column:1/-1;grid-row:1/-1;display:grid;place-items:center;font-size:28px;color:#cbd5e1;background:linear-gradient(135deg,#303030,#555)}.playlist-name{font-size:13px;font-weight:750;line-height:1.25;padding-right:8px;overflow-wrap:anywhere}.player{bottom:62px;padding:8px 12px}.player-inner{gap:8px}.player audio{max-width:52%;height:34px}
@@ -42,12 +43,13 @@
   </style>
 </head>
 <body>
-<header><span class="logo">♫</span><h1>FLORES MUSIC</h1><small id="connection">Verificando conexão…</small></header>
+<header><span class="logo">♫</span><h1>FLORES MUSIC</h1><small id="connection">Verificando conexão…</small><button id="adminTopButton" type="button" aria-label="Área administrativa" title="Área administrativa" style="padding:8px 10px;font-size:12px;background:#121a2a">⚙</button></header>
 <nav id="mainMenu" class="bottom-nav" aria-label="Navegação principal">
-  <button type="button" data-view="home" class="active" aria-label="Início" title="Início"><span class="nav-symbol">⌂</span></button>
-  <button type="button" data-view="explore"><span class="nav-symbol">🔍</span><span>Buscar</span></button>
-  <button type="button" data-view="library"><span class="nav-symbol">📚</span><span>Biblioteca</span></button>
-  <button type="button" data-view="profile"><span class="nav-symbol">👤</span><span>Perfil</span></button>
+  <button type="button" data-page="home" class="active"><span class="nav-symbol">⌂</span><span>Início</span></button>
+  <button type="button" data-page="search"><span class="nav-symbol">⌕</span><span>Buscar</span></button>
+  <button type="button" data-page="games"><span class="nav-symbol">🎮</span><span>Jogos</span></button>
+  <button type="button" data-page="videos"><span class="nav-symbol">▶</span><span>Vídeos</span></button>
+  <button type="button" data-page="profile"><span class="nav-symbol">👤</span><span>Perfil</span></button>
 </nav>
 <section id="accountPanel" class="account-panel" hidden>
   <div class="panel-head"><h3 id="panelTitle">Meu perfil</h3><button id="closePanel" type="button">Fechar ✕</button></div>
@@ -82,6 +84,10 @@
   <p id="selectionHint" class="selection-hint" hidden>Toque nas outras músicas para selecionar. Toque em Cancelar para sair.</p>
   <div id="library" class="grid"></div>
   <video id="videoPlayer" controls playsinline hidden></video>
+  <section id="page-search" class="app-page" hidden><div class="hero"><h2>Buscar músicas</h2><p>Encontre músicas no catálogo online. A reprodução usa prévias disponibilizadas pelo catálogo.</p></div><div class="tools"><input id="onlineSearchInput" type="search" placeholder="Nome da música ou artista"><button id="onlineSearchBtn" class="primary" type="button">Buscar online</button></div><div id="onlineSearchStatus" class="muted"></div><div id="onlineSearchResults" class="grid"></div></section>
+  <section id="page-videos" class="app-page" hidden><div class="hero"><h2>Vídeos</h2><p>Vídeos publicados no Mercado Família Flores aparecem aqui automaticamente.</p></div><div id="sharedVideosStatus" class="muted">Conectando ao catálogo compartilhado…</div><div id="sharedVideosGrid" class="grid"></div></section>
+  <section id="page-games" class="app-page" hidden><div class="hero"><h2>Área de jogos</h2><p>Jogos simples que funcionam offline neste aparelho.</p></div><div class="tabs" id="gameTabs"><button class="active" data-game="memory">Memória</button><button data-game="tic">Jogo da velha</button><button data-game="snake">Cobrinha</button></div><div id="gameArea" class="upload-panel"></div><p id="gameScore" class="muted">Pontuação salva neste aparelho.</p></section>
+  <section id="page-profile" class="app-page" hidden><div class="hero"><h2>Meu perfil</h2><p>Conta, biblioteca e publicações.</p></div><div id="profilePageAccount" class="upload-panel"><h3>Minha conta</h3><p>Entre para enviar e guardar suas músicas.</p><button class="primary" id="openAccountProfile" type="button">Entrar / Minha conta</button></div><div id="profileUploadMount"></div><div class="upload-panel"><h3>Minha biblioteca</h3><p>Playlists, músicas enviadas e arquivos baixados.</p><button class="primary" id="openMyLibrary" type="button">Abrir minha biblioteca</button><button type="button" id="openHistoryProfile">Histórico</button><button type="button" id="openDownloadsProfile">Downloads</button></div></section>
 </main>
 <div class="player">
   <div class="player-inner">
@@ -252,7 +258,11 @@ async function render(){
   const q=$("search").value.toLowerCase().trim();
   const trashToolbar=$("trashToolbar");
   if(trashToolbar){trashToolbar.hidden=tab!=="trash";const emptyBtn=$("emptyTrashBtn");if(emptyBtn)emptyBtn.onclick=emptyTrash;}
-  list=list.filter(x=>(x.title||"").toLowerCase().includes(q));
+  const normalizeSearch=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+  const words=normalizeSearch(q).split(/\s+/).filter(Boolean);
+  // Na busca da página inicial, também entram as músicas baixadas para ouvir offline.
+  if(tab==="audio" && q){const known=new Set(list.map(x=>String(x.id)));list=[...list,...offline.filter(x=>x.type!=="video"&&!known.has(String(x.id)))];}
+  list=list.filter(x=>{const title=normalizeSearch(x.title||"");const parts=title.split(/\s+/);return words.every(w=>parts.some(part=>part.startsWith(w))||title.includes(w));});
   const visibleIds=new Set(list.map(x=>String(x.id)));
   selectedTracks=new Set([...selectedTracks].filter(id=>visibleIds.has(id)));
   if(!selectedTracks.size)selectionMode=false;
@@ -324,7 +334,8 @@ async function playItem(id, keepPlaylistIds=undefined){
     : (keepPlaylistIds ? [...keepPlaylistIds].map(String) : null);
   const src=local?URL.createObjectURL(local.blob):item.url;
   addHistory(item);
-  $("nowTitle").textContent=item.title;$("nowSub").textContent=local?"Reprodução offline":"Flores Music";
+  $("nowTitle").textContent=item.title;$("nowSub").textContent=local?"Reprodução offline":(item.artist||item.ownerName||"Flores Music");
+  updateFloresMediaMetadata(item);
   if(item.type==="video"){
     audio.pause();video.hidden=false;video.src=src;video.play().catch(()=>{});
     video.scrollIntoView({behavior:"smooth",block:"center"});
@@ -411,17 +422,16 @@ function openPanel(view){
   }else if(view==="downloads"){
     body.innerHTML=downloadTasks.length?downloadTasks.map((t,i)=>`<div class="admin-row"><strong>${escapeHTML(t.title)}</strong><p class="muted">${t.status}</p><button type="button" onclick="cancelDownload(${i})">✕ Cancelar</button></div>`).join(""):'<p>Nenhum download em andamento.</p><p class="muted">Os arquivos baixados aparecem na aba “Baixados”.</p>';
   }else if(view==="profile"){
-    body.innerHTML=`${currentUser?`<p>Conta conectada: <strong>${escapeHTML(currentUser.email||"Cliente")}</strong></p><button type="button" id="signOutBtn">Sair da conta</button>`:`<h4>Conta de cliente</h4><p>Crie sua conta gratuita para enviar e guardar suas próprias músicas.</p><label for="profileEmail">E-mail</label><input id="profileEmail" type="email" autocomplete="username" placeholder="Seu e-mail"><label for="profilePassword">Senha</label><input id="profilePassword" type="password" autocomplete="new-password" placeholder="Crie uma senha (mínimo 6 caracteres)"><button class="primary wide" id="profileLogin" type="button">Entrar</button><button class="wide" id="profileSignup" type="button">Criar conta</button>`}<p id="profileMsg" class="muted"></p><hr><h4>Administrador</h4><p>Entrada separada, exclusiva do administrador.</p><button class="wide" type="button" id="profileAdminEntry">Entrar como administrador</button>`;
+    body.innerHTML=`${currentUser?`<p>Conta conectada: <strong>${escapeHTML(currentUser.email||"Cliente")}</strong></p><button type="button" id="signOutBtn">Sair da conta</button>`:`<h4>Conta de cliente</h4><p>Crie sua conta gratuita para enviar e guardar suas próprias músicas.</p><label for="profileEmail">E-mail</label><input id="profileEmail" type="email" autocomplete="username" placeholder="Seu e-mail"><label for="profilePassword">Senha</label><input id="profilePassword" type="password" autocomplete="new-password" placeholder="Crie uma senha (mínimo 6 caracteres)"><button class="primary wide" id="profileLogin" type="button">Entrar</button><button class="wide" id="profileSignup" type="button">Criar conta</button>`}<p id="profileMsg" class="muted"></p>`;
     if(currentUser){$("signOutBtn").onclick=signOut;}
     else {
       $("profileLogin").onclick=()=>signIn($("profileEmail").value,$("profilePassword").value,"profileMsg");
       $("profileSignup").onclick=()=>signUp($("profileEmail").value,$("profilePassword").value,"profileMsg");
     }
-    $("profileAdminEntry").onclick=()=>openPanel("admin");
   }else if(view==="admin"){
     if(currentAdmin){
-      body.innerHTML=`<p>Conectado como <strong>${escapeHTML(currentAdmin.username)}</strong> · ${escapeHTML(currentAdmin.role)}</p><h4>Gerenciar seções da biblioteca</h4><div class="section-admin"><input id="newSectionName" maxlength="35" placeholder="Nome da nova seção"><button class="primary" id="addSectionBtn" type="button">Criar seção</button></div><div id="adminSectionsList"></div><h4>Gerenciar músicas</h4><p class="muted">Para selecionar músicas, mantenha uma pressionada por um instante. Depois toque nas outras para selecionar várias.</p><button type="button" id="adminManageMusicBtn">Abrir biblioteca para gerenciar músicas</button><div class="admin-actions"><button type="button" class="danger" id="deleteSelectedSectionsBtn">Apagar selecionadas</button></div><div id="adminUsersList">Carregando administradores…</div><p class="muted">A criação e remoção de contas administrativas precisa de uma função segura no servidor; não será feita diretamente pelo HTML nem expondo chave secreta.</p><button type="button" id="adminSignOut">Sair</button>`;
-      loadAdminUsers();loadSections();renderAdminSections();$("addSectionBtn").onclick=addSection;$("deleteSelectedSectionsBtn").onclick=deleteSelectedSections;$("adminSignOut").onclick=signOut;$("adminManageMusicBtn").onclick=()=>{ $("accountPanel").hidden=true; tab="all"; document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab==="all")); cancelTrackSelection(); render(); window.scrollTo({top:document.querySelector(".tabs").offsetTop,behavior:"smooth"}); };
+      body.innerHTML=`<p>Conectado como <strong>${escapeHTML(currentAdmin.username)}</strong> · ${escapeHTML(currentAdmin.role)}</p><h4>Gerenciar seções da biblioteca</h4><div class="section-admin"><input id="newSectionName" maxlength="35" placeholder="Nome da nova seção"><button class="primary" id="addSectionBtn" type="button">Criar seção</button></div><div id="adminSectionsList"></div><h4>Gerenciar músicas</h4><p class="muted">Para selecionar músicas, mantenha uma pressionada por um instante. Depois toque nas outras para selecionar várias.</p><button type="button" id="adminManageMusicBtn">Abrir biblioteca para gerenciar músicas</button><div class="admin-actions"><button type="button" class="danger" id="deleteSelectedSectionsBtn">Apagar selecionadas</button></div><h4>Gerenciar administradores</h4><div class="section-admin"><input id="newAdminEmail" type="email" autocomplete="off" placeholder="E-mail de uma conta já cadastrada"><button class="primary" id="addAdminBtn" type="button">Adicionar administrador</button></div><p class="muted">A pessoa precisa ter uma conta Flores Music criada. A permissão é validada no banco de dados.</p><div id="adminUsersList">Carregando administradores…</div><p id="adminUsersMsg" class="muted" role="status"></p><button type="button" id="adminSignOut">Sair</button>`;
+      loadAdminUsers();loadSections();renderAdminSections();$("addAdminBtn").onclick=addAdminByEmail;$("addSectionBtn").onclick=addSection;$("deleteSelectedSectionsBtn").onclick=deleteSelectedSections;$("adminSignOut").onclick=signOut;$("adminManageMusicBtn").onclick=()=>{ $("accountPanel").hidden=true; tab="all"; document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab==="all")); cancelTrackSelection(); render(); window.scrollTo({top:document.querySelector(".tabs").offsetTop,behavior:"smooth"}); };
     }else{
       body.innerHTML='<p>Entrada independente do login de clientes. Usa somente a conta administrativa autorizada.</p><label for="adminEmail">E-mail do administrador</label><input id="adminEmail" type="email" autocomplete="username" placeholder="E-mail do administrador"><label for="adminPassword">Senha administrativa</label><input id="adminPassword" type="password" autocomplete="current-password" placeholder="Senha"><button class="primary wide" id="adminLogin" type="button">Entrar no painel</button><p id="adminMsg" class="muted"></p>';
       $("adminLogin").onclick=()=>signInAdmin($("adminEmail").value,$("adminPassword").value,"adminMsg");
@@ -495,9 +505,22 @@ async function signInAdmin(email,password,msgId){
 async function signOut(){if(db)await db.auth.signOut();currentUser=null;currentAdmin=null;openPanel("profile");}
 async function loadAdminUsers(){
   const target=$("adminUsersList");if(!target||!currentAdmin)return;
-  const {data,error}=await db.from("admin_users").select("username,role,created_at").order("created_at");
-  if(error){target.textContent="Não foi possível carregar os administradores: "+error.message;return;}
-  target.innerHTML="<h4>Administradores cadastrados</h4>"+(data||[]).map(x=>`<div class="admin-row"><strong>${escapeHTML(x.username)}</strong><p class="muted">${escapeHTML(x.role)}</p></div>`).join("");
+  const {data,error}=await db.from("admin_users").select("user_id,username,role,created_at").order("created_at");
+  if(error){target.textContent="Não foi possível carregar os administradores. Execute o SQL complementar.";return;}
+  target.innerHTML="<h4>Administradores cadastrados</h4>"+(data||[]).map(x=>`<div class="admin-row"><strong>${escapeHTML(x.username||"Administrador")}</strong><p class="muted">${escapeHTML(x.role||"admin")}</p>${x.user_id!==currentUser?.id?`<button type="button" class="danger" data-remove-admin="${escapeHTML(x.user_id)}">Remover acesso</button>`:'<small class="muted">Sua conta atual</small>'}</div>`).join("");
+  target.querySelectorAll('[data-remove-admin]').forEach(btn=>btn.addEventListener('click',()=>removeAdmin(btn.dataset.removeAdmin)));
+}
+async function addAdminByEmail(){
+  const msg=$("adminUsersMsg"),email=$("newAdminEmail").value.trim().toLowerCase();if(!email){msg.textContent="Informe o e-mail da conta existente.";return;}
+  msg.textContent="Adicionando permissão…";const {data,error}=await db.rpc("flores_add_admin_by_email",{target_email:email});
+  if(error){msg.textContent="Não foi possível adicionar. Confira se o SQL complementar foi executado e se a conta já existe.";return;}
+  $("newAdminEmail").value="";msg.textContent="Permissão administrativa adicionada.";await loadAdminUsers();
+}
+async function removeAdmin(userId){
+  if(!currentAdmin||!userId||!confirm("Remover o acesso administrativo desta conta?"))return;
+  const msg=$("adminUsersMsg");msg.textContent="Removendo permissão…";const {error}=await db.rpc("flores_remove_admin",{target_user_id:userId});
+  if(error){msg.textContent="Não foi possível remover. Confira o SQL complementar e as regras de segurança.";return;}
+  msg.textContent="Acesso administrativo removido.";await loadAdminUsers();
 }
 async function loadSections(){
   if(!db)return;
@@ -596,6 +619,109 @@ function updateConnection(){$("connection").textContent=navigator.onLine?"Online
 window.addEventListener("online",()=>{updateConnection();loadLibrary();});
 window.addEventListener("offline",updateConnection);
 updateConnection();refreshAuth().then(loadSections);loadLibrary();
+
+// Navegação real entre páginas: o conteúdo original é reaproveitado, sem duplicar IDs.
+(function setupIndependentPages(){
+  const main=document.querySelector('main'); if(!main)return;
+  const home=document.createElement('section');home.id='page-home';home.className='app-page';
+  const library=document.createElement('section');library.id='page-library';library.className='app-page';library.hidden=true;
+  const homeIds=['.hero','.tools'];
+  homeIds.forEach(sel=>{const el=main.querySelector(':scope > '+sel);if(el)home.appendChild(el)});
+  const upload=main.querySelector(':scope > .upload-panel');if(upload){const mount=document.getElementById('profileUploadMount');if(mount)mount.appendChild(upload);}
+  ['.tabs','.playlist-area','#status','#trashToolbar','#selectionToolbar','#selectionHint','#library','#videoPlayer'].forEach(sel=>{const el=main.querySelector(':scope > '+sel);if(el)library.appendChild(el)});
+  main.insertBefore(home,main.firstChild);main.insertBefore(library,home.nextSibling);
+  const nav=document.getElementById('mainMenu');const fresh=nav.cloneNode(true);nav.replaceWith(fresh);
+  function showPage(name){document.querySelectorAll('main > .app-page').forEach(p=>p.hidden=p.id!=='page-'+name);fresh.querySelectorAll('button[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name));document.getElementById('accountPanel').hidden=true;window.scrollTo({top:0,behavior:'smooth'});if(name==='profile')syncProfilePage();if(name==='videos')loadSharedVideos();if(name==='library'){renderSections();render();}}
+  fresh.addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(b)showPage(b.dataset.page)});
+  document.getElementById('adminTopButton')?.addEventListener('click',()=>openPanel('admin'));
+  document.getElementById('openAccountProfile')?.addEventListener('click',()=>openPanel('profile'));
+  document.getElementById('openMyLibrary')?.addEventListener('click',()=>showPage('library'));
+  document.getElementById('openHistoryProfile')?.addEventListener('click',()=>openPanel('history'));
+  document.getElementById('openDownloadsProfile')?.addEventListener('click',()=>openPanel('downloads'));
+  window.floresShowPage=showPage;
+  function syncProfilePage(){const el=document.getElementById('profilePageAccount');if(!el)return;el.querySelector('h3').textContent=currentUser?'Conta conectada':'Minha conta';el.querySelector('p').textContent=currentUser?(currentUser.email||'Conta conectada'):'Entre para enviar e guardar suas músicas.';document.getElementById('openAccountProfile').textContent=currentUser?'Ver minha conta':'Entrar / Criar conta';}
+  window.addEventListener('flores-profile-updated',syncProfilePage);
+})();
+
+// Catálogo público compartilhado: leitura da mesma lista usada pelo Mercado Família Flores.
+let sharedFirebaseReady=null;
+async function loadSharedVideos(){
+ const status=$('sharedVideosStatus'),grid=$('sharedVideosGrid');if(!status||!grid)return;
+ status.textContent='Carregando vídeos publicados no Mercado Família Flores…';
+ try{
+  if(!window.floresSharedRead)throw new Error('A conexão compartilhada ainda está iniciando.');
+  const raw=await window.floresSharedRead('mercado/midiasUsuarios');
+  const rows=Array.isArray(raw)?raw:Object.values(raw||{});
+  const videos=rows.filter(x=>x&&x.kind==='video'&&x.url).sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
+  grid.innerHTML=videos.length?videos.map(v=>`<article class="item video-card"><video controls playsinline preload="metadata" src="${escapeHTML(v.url)}"></video><div class="info"><strong>${escapeHTML(v.title||'Vídeo')}</strong><small>Publicado no Mercado Família Flores${v.ownerName?' · '+escapeHTML(v.ownerName):''}</small></div></article>`).join(''):'<p class="empty">Ainda não há vídeos publicados.</p>';
+  status.textContent=`${videos.length} vídeo(s) compartilhado(s).`;
+ }catch(e){status.textContent='Não foi possível carregar os vídeos compartilhados: '+e.message;}
+}
+
+// Busca online separada da busca local. O catálogo devolve prévias oficiais, não downloads protegidos.
+async function runOnlineSearch(){const q=$('onlineSearchInput').value.trim(),status=$('onlineSearchStatus'),grid=$('onlineSearchResults');if(!q){status.textContent='Digite o nome de uma música ou artista.';return;}status.textContent='Pesquisando…';grid.innerHTML='';try{const r=await fetch('https://itunes.apple.com/search?term='+encodeURIComponent(q)+'&entity=song&limit=24');if(!r.ok)throw Error('Catálogo indisponível.');const data=await r.json();grid.innerHTML=(data.results||[]).map(x=>`<article class="item online-card"><img src="${escapeHTML(x.artworkUrl100||'')}" alt=""><div class="info"><strong>${escapeHTML(x.trackName||'Faixa')}</strong><small>${escapeHTML(x.artistName||'')}</small><audio controls preload="none" src="${escapeHTML(x.previewUrl||'')}"></audio></div></article>`).join('')||'<p class="empty">Nenhum resultado encontrado.</p>';status.textContent=`${data.resultCount||0} resultado(s). Reproduções são prévias do catálogo.`;}catch(e){status.textContent='Falha na busca online: '+e.message;}}
+$('onlineSearchBtn')?.addEventListener('click',runOnlineSearch);$('onlineSearchInput')?.addEventListener('keydown',e=>{if(e.key==='Enter')runOnlineSearch()});
+
+// Jogos locais/offline: memória, jogo da velha contra o computador e cobrinha.
+(function games(){const area=$('gameArea'),score=$('gameScore'),tabs=$('gameTabs');if(!area||!tabs)return;let current='memory';const getScore=()=>{try{return JSON.parse(localStorage.getItem('flores-game-scores')||'{}')}catch{return {}}};const saveScore=(k,v)=>{const s=getScore();s[k]=Math.max(s[k]||0,v);localStorage.setItem('flores-game-scores',JSON.stringify(s));score.textContent='Recordes neste aparelho — Memória: '+(s.memory||0)+' · Jogo da velha: '+(s.tic||0)+' · Cobrinha: '+(s.snake||0)};
+ function memory(){let vals=['♫','★','☀','♥','♫','★','☀','♥'].sort(()=>Math.random()-.5),open=[],done=new Set(),moves=0;area.innerHTML='<h3>Jogo da memória</h3><p>Encontre os pares.</p><div class="game-board memory-grid" id="memoryBoard"></div><button id="memoryAgain">Recomeçar</button>';const board=$('memoryBoard');function draw(){board.innerHTML=vals.map((v,i)=>`<button class="game-cell" data-i="${i}">${done.has(i)||open.includes(i)?v:'?'}</button>`).join('');}board.onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i;if(done.has(i)||open.includes(i)||open.length===2)return;open.push(i);if(open.length===2){moves++;if(vals[open[0]]===vals[open[1]]){open.forEach(x=>done.add(x));open=[];if(done.size===8)saveScore('memory',Math.max(1,100-moves));draw();}else{draw();setTimeout(()=>{open=[];draw()},650);}}else draw();};$('memoryAgain').onclick=memory;draw();}
+ function tic(){let b=Array(9).fill(''),ended=false;area.innerHTML='<h3>Jogo da velha</h3><p>Você é X. O computador é O.</p><div class="game-board" id="ticBoard" style="grid-template-columns:repeat(3,1fr)"></div><button id="ticAgain">Novo jogo</button>';const board=$('ticBoard');const winner=a=>{for(const [x,y,z] of [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]])if(a[x]&&a[x]===a[y]&&a[x]===a[z])return a[x];return a.every(Boolean)?'empate':null};function draw(){board.innerHTML=b.map((v,i)=>`<button class="game-cell" data-i="${i}">${v||'·'}</button>`).join('');}board.onclick=e=>{const i=+e.target.dataset.i;if(ended||!Number.isInteger(i)||b[i])return;b[i]='X';let w=winner(b);if(!w){let free=b.map((v,i)=>v?null:i).filter(x=>x!==null);if(free.length)b[free[Math.floor(Math.random()*free.length)]]='O';w=winner(b);}if(w){ended=true;if(w==='X')saveScore('tic',getScore().tic+1);setTimeout(()=>alert(w==='empate'?'Empate!':w==='X'?'Você venceu!':'O computador venceu!'),20);}draw();};$('ticAgain').onclick=tic;draw();}
+ function snake(){area.innerHTML='<h3>Cobrinha</h3><p>Use as setas do teclado ou os botões abaixo.</p><canvas id="snakeCanvas" width="300" height="300" style="width:min(100%,300px);display:block;margin:12px auto;background:#08101c;border:1px solid #34415f;border-radius:12px"></canvas><div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap"><button data-dir="up">↑</button><button data-dir="left">←</button><button data-dir="down">↓</button><button data-dir="right">→</button><button id="snakeAgain">Recomeçar</button></div>';const c=$('snakeCanvas'),ctx=c.getContext('2d');let body=[{x:7,y:7}],dir={x:1,y:0},food={x:3,y:4},points=0,dead=false,timer;function tick(){if(dead)return;const h={x:(body[0].x+dir.x+15)%15,y:(body[0].y+dir.y+15)%15};if(body.some(p=>p.x===h.x&&p.y===h.y)){dead=true;saveScore('snake',points);clearInterval(timer);score.textContent+=' · Fim de jogo: '+points;return;}body.unshift(h);if(h.x===food.x&&h.y===food.y){points++;food={x:Math.floor(Math.random()*15),y:Math.floor(Math.random()*15)}}else body.pop();ctx.clearRect(0,0,300,300);ctx.fillStyle='#35d399';body.forEach(p=>ctx.fillRect(p.x*20+1,p.y*20+1,18,18));ctx.fillStyle='#fb7185';ctx.fillRect(food.x*20+1,food.y*20+1,18,18);ctx.fillStyle='white';ctx.fillText('Pontos: '+points,8,14);}function change(d){if(d.x!==-dir.x||d.y!==-dir.y)dir=d;}area.querySelectorAll('[data-dir]').forEach(b=>b.onclick=()=>change(({up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}})[b.dataset.dir]));document.onkeydown=e=>{const d={ArrowUp:{x:0,y:-1},ArrowDown:{x:0,y:1},ArrowLeft:{x:-1,y:0},ArrowRight:{x:1,y:0}}[e.key];if(d){e.preventDefault();change(d)}};timer=setInterval(tick,160);$('snakeAgain').onclick=snake;tick();}
+ function show(g){current=g;tabs.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.game===g));if(g==='memory')memory();if(g==='tic')tic();if(g==='snake')snake();}tabs.addEventListener('click',e=>{const b=e.target.closest('[data-game]');if(b)show(b.dataset.game)});show('memory');saveScore('memory',getScore().memory||0);
+})();
+
+// Controles de mídia do Android: notificação/tela bloqueada, capa, anterior e próxima.
+function updateFloresMediaMetadata(item){
+  if(!('mediaSession' in navigator) || typeof MediaMetadata==='undefined')return;
+  try{
+    const art=item?.cover_url||item?.cover||item?.artwork||item?.image_url||'';
+    const artwork=art?[{src:art,sizes:'96x96',type:'image/jpeg'},{src:art,sizes:'256x256',type:'image/jpeg'},{src:art,sizes:'512x512',type:'image/jpeg'}]:[];
+    navigator.mediaSession.metadata=new MediaMetadata({
+      title:item?.title||$('nowTitle').textContent||'Flores Music',
+      artist:item?.artist||item?.ownerName||$('nowSub').textContent||'Flores Music',
+      album:'Flores Music', artwork
+    });
+  }catch(e){console.warn('Não foi possível atualizar a capa da notificação:',e);}
+}
+async function moveMediaSessionTrack(direction){
+  try{
+    const offline=await savedFiles();
+    let queue;
+    if(playlistPlaybackIds){
+      const ids=new Set(playlistPlaybackIds.map(String));
+      queue=[...records.filter(x=>x.type==='audio'&&!x.deleted_at&&ids.has(String(x.id)))];
+      for(const item of offline)if(ids.has(String(item.id))&&!queue.some(x=>String(x.id)===String(item.id)))queue.push(item);
+    }else{
+      queue=[...records.filter(x=>x.type==='audio'&&!x.deleted_at)];
+      for(const item of offline)if(item.type!=='video'&&!queue.some(x=>String(x.id)===String(item.id)))queue.push(item);
+    }
+    if(!queue.length)return;
+    let index=queue.findIndex(x=>String(x.id)===String(currentPlayingId));
+    if(index<0)index=direction>0?-1:0;
+    const next=queue[(index+direction+queue.length)%queue.length];
+    await playItem(next.id,playlistPlaybackIds);
+  }catch(e){console.warn('Falha ao trocar faixa:',e);}
+}
+if('mediaSession' in navigator){
+  const session=navigator.mediaSession;
+  const setHandler=(action,handler)=>{try{session.setActionHandler(action,handler)}catch(e){}};
+  setHandler('play',()=>audio.play().catch(()=>{}));
+  setHandler('pause',()=>audio.pause());
+  setHandler('previoustrack',()=>moveMediaSessionTrack(-1));
+  setHandler('nexttrack',()=>moveMediaSessionTrack(1));
+  setHandler('seekbackward',details=>{audio.currentTime=Math.max(0,audio.currentTime-(details.seekOffset||10));});
+  setHandler('seekforward',details=>{if(Number.isFinite(audio.duration))audio.currentTime=Math.min(audio.duration,audio.currentTime+(details.seekOffset||10));});
+  audio.addEventListener('play',()=>{try{session.playbackState='playing';}catch(e){}});
+  audio.addEventListener('pause',()=>{try{session.playbackState='paused';}catch(e){}});
+  audio.addEventListener('ended',()=>{try{session.playbackState='none';}catch(e){}});
+}
+
+</script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import {getDatabase,ref,get} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+const app=initializeApp({apiKey:"AIzaSyAAPFyCcZR9xLCJ0WU0RYHSr3vdQmodgAw",authDomain:"portal-familia-flores-re-8ad87.firebaseapp.com",databaseURL:"https://portal-familia-flores-re-8ad87-default-rtdb.firebaseio.com",projectId:"portal-familia-flores-re-8ad87",storageBucket:"portal-familia-flores-re-8ad87.firebasestorage.app",messagingSenderId:"932432761698",appId:"1:932432761698:web:09215e3fe04224d87c923b"});
+const database=getDatabase(app);window.floresSharedRead=async path=>{const snap=await get(ref(database,path));return snap.exists()?snap.val():null;};window.dispatchEvent(new Event('flores-firebase-ready'));
 </script>
 </body>
 </html>
