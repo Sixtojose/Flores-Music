@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101114">
+  <title>Flores Music</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root{color-scheme:dark;--bg:#080a12;--panel:#111625;--panel2:#171f32;--muted:#9ba8c4;--line:#26314a;--neon:#a78bfa;--cyan:#38d9ff;--green:#35d399}
+    *{box-sizing:border-box}html{min-height:100%;background:var(--bg)}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#20204b 0,transparent 38%),radial-gradient(ellipse at 95% 18%,#102f45 0,transparent 32%),var(--bg);color:#f7f8ff;font:15px Inter,system-ui,-apple-system,Arial,sans-serif;min-height:100vh}
+    header{padding:18px max(18px,calc((100% - 1180px)/2));display:flex;align-items:center;gap:13px;border-bottom:1px solid #ffffff12;position:sticky;top:0;background:#090c16eF;backdrop-filter:blur(18px);z-index:5;box-shadow:0 8px 30px #0004}
+    .logo{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;color:#fff;font-size:25px;background:linear-gradient(135deg,#8b5cf6,#22d3ee);box-shadow:0 0 24px #8b5cf655}header #menuToggle{padding:10px 12px;white-space:nowrap;background:#17233a}header h1{font-size:19px;letter-spacing:2.5px;margin:0;font-weight:850}header small{color:#8feaff;margin-left:auto;font-size:12px}
+    .main-menu{position:fixed;right:14px;top:76px;z-index:30;width:min(320px,calc(100vw - 28px));padding:10px;background:#111827;border:1px solid #34415f;border-radius:17px;box-shadow:0 18px 45px #0009;display:grid;gap:7px}.main-menu[hidden],.account-panel[hidden]{display:none}.main-menu button{text-align:left;background:#1a2438;border-color:#34415f}.account-panel{position:fixed;z-index:29;inset:82px 12px auto auto;width:min(440px,calc(100vw - 24px));max-height:calc(100vh - 110px);overflow:auto;background:#111827;border:1px solid #34415f;border-radius:18px;padding:17px;box-shadow:0 18px 55px #000b}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.panel-head h3{margin:0}.account-panel p{color:#aebbd3}.account-panel label{display:block;margin:12px 0 5px;color:#cbd5e1;font-size:13px}.account-panel input{width:100%;min-width:0;margin-bottom:8px}.account-panel button{margin:4px 4px 4px 0}.account-panel .wide{width:100%}.account-panel .muted{font-size:12px;color:#9ba8c4}.admin-row{padding:10px 0;border-bottom:1px solid #ffffff18}.main-menu button:focus,.account-panel button:focus{outline:2px solid #8b5cf6}
+    main{max-width:1180px;margin:auto;padding:28px 20px 140px}
+    .hero{position:relative;overflow:hidden;background:linear-gradient(115deg,#241d4d 0%,#172b4b 55%,#0d4050 100%);padding:clamp(26px,5vw,48px);border:1px solid #a78bfa44;border-radius:26px;margin-bottom:25px;box-shadow:0 18px 55px #0005}
+    .hero:after{content:'♫';position:absolute;right:5%;top:50%;transform:translateY(-50%);font-size:clamp(100px,20vw,210px);line-height:1;color:#ffffff0c;pointer-events:none}.hero h2{font-size:clamp(28px,5vw,46px);letter-spacing:-1.4px;margin:0 0 10px;max-width:680px}.hero p{color:#c6d7f5;margin:0;font-size:15px}
+    .tools{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0}.tools input{background:#101729;border:1px solid #34415f;box-shadow:inset 0 1px 0 #ffffff08}.tools input:focus{outline:2px solid #8b5cf6;border-color:transparent}
+    input,button{border:1px solid #34415f;border-radius:13px;padding:13px 15px;background:var(--panel);color:white;font:inherit}input{flex:1;min-width:190px}input::placeholder{color:#7f8ba7}button{cursor:pointer;transition:transform .18s,border-color .18s,filter .18s}button:hover{transform:translateY(-1px);border-color:#8b5cf6}button:active{transform:scale(.98)}button.active,.primary{background:linear-gradient(110deg,#8b5cf6,#22c8e5);color:#fff;border:0;font-weight:750;box-shadow:0 6px 22px #6366f144}
+    .tabs{display:flex;gap:9px;margin:20px 0;overflow-x:auto;padding:2px 1px 8px}.tabs button{min-width:95px;background:#111827;border-color:#2b3650;color:#b9c5dd;white-space:nowrap}.tabs button.active{background:linear-gradient(110deg,#8b5cf6,#22c8e5);color:white;border:0}
+    #status{color:var(--muted);font-size:13px;margin:13px 2px 17px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:17px}
+    .item{background:linear-gradient(155deg,#182137,#101522);border:1px solid #ffffff12;border-radius:19px;overflow:hidden;box-shadow:0 10px 28px #0003;transition:transform .2s,border-color .2s}.item:hover{transform:translateY(-4px);border-color:#8b5cf688}
+    .cover{width:100%;aspect-ratio:1;object-fit:cover;background:linear-gradient(135deg,#24204b,#103c50);display:grid;place-items:center;color:#6ee7ff;font-size:48px}
+    .info{padding:14px}.info strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}.info small{display:block;color:#94a3bd;margin:7px 0 12px}
+    .actions{display:flex;gap:7px}.actions button{padding:9px 7px;font-size:12px;flex:1;background:#202a41;border-color:#34415f}.actions button:first-child{background:linear-gradient(110deg,#7654d8,#277b9e);border:0}.actions button.danger{background:#512432;border-color:#8b334b}.actions button.restore{background:#17483f;border-color:#237c69}.item-actions{display:flex;gap:7px;margin-top:8px}.item-actions button{flex:1;padding:8px 6px;font-size:11px;background:#202a41;border-color:#34415f}.item-actions button.danger{background:#512432;border-color:#8b334b}.item-actions button.restore{background:#17483f;border-color:#237c69}.cover-upload{width:100%;margin-top:8px;padding:8px 6px;font-size:11px;background:#202a41;border-color:#34415f}.cover-file{display:none}
+    .empty{color:var(--muted);padding:32px 0;text-align:center}
+    .upload-panel{background:linear-gradient(145deg,#151d31,#101522);border:1px solid #34415f;border-radius:20px;padding:19px;margin:22px 0;box-shadow:0 12px 30px #0003}
+    .upload-panel h3{margin:0 0 7px;font-size:17px}.upload-panel p{color:var(--muted);margin:0 0 13px;font-size:13px}.upload-panel input[type=file]{display:block;width:100%;margin:10px 0;padding:10px;background:#0d1423}
+    #uploadBtn{width:100%;margin-top:8px}#uploadStatus{color:#a9b8d3;font-size:13px;margin-top:11px;white-space:pre-wrap;line-height:1.55}
+    .player{position:fixed;bottom:0;left:0;right:0;background:#0b1020ed;border-top:1px solid #ffffff20;padding:13px max(16px,calc((100% - 1180px)/2));z-index:10;backdrop-filter:blur(18px);box-shadow:0 -12px 35px #0006}
+    .player-inner{display:flex;align-items:center;gap:14px}.now{min-width:0;flex:1}.now strong,.now small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.now strong{font-size:14px}.now small{color:#9ba8c4;margin-top:5px;font-size:12px}
+    audio,video{width:100%;max-width:520px;accent-color:#a78bfa}video{display:block;margin:18px auto;max-height:55vh;background:#000;border-radius:16px}
+    @media(max-width:600px){header{padding:13px 15px}header h1{font-size:16px;letter-spacing:1.7px}main{padding:18px 13px 150px}.hero{border-radius:21px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.item{border-radius:15px}.info{padding:11px}.player-inner{flex-wrap:wrap}.player audio{order:2;max-width:none;width:100%}.now{flex-basis:55%}.tabs button{min-width:88px;padding:11px 12px}}
+
+    .app-page[hidden]{display:none!important}.app-page{display:block}.app-page .hero{margin-top:2px}.muted{color:var(--muted)}#adminTopButton{margin-left:4px}.bottom-nav{grid-template-columns:repeat(5,minmax(0,1fr))}.game-board{display:grid;gap:7px;max-width:360px;margin:12px auto}.memory-grid{grid-template-columns:repeat(4,1fr)}.game-cell{min-height:66px;font-size:24px;font-weight:800;background:#202a41}.video-card video{width:100%;aspect-ratio:16/9;object-fit:cover;margin:0;border-radius:0}.video-card .info{padding:12px}.online-card img{width:100%;aspect-ratio:1;object-fit:cover}.app-page .upload-panel{margin-top:16px}.home-section{margin:22px 0}.home-section h3{font-size:19px;margin:0 0 12px}.home-track-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.home-track{display:flex;align-items:center;gap:10px;padding:9px;background:#141d30;border:1px solid #293752;border-radius:12px;min-width:0}.home-track img{width:52px;height:52px;object-fit:cover;border-radius:8px;background:#28334a}.home-track .track-meta{flex:1;min-width:0}.home-track strong,.home-track small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.home-track small{font-size:11px;color:#9ba8c4;margin-top:4px}.home-track button{padding:8px 10px}.game-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.game-card{padding:0;overflow:hidden;text-align:left;background:#151f33;border:1px solid #34415f;border-radius:15px}.game-card .game-art{display:grid;place-items:center;aspect-ratio:16/10;font-size:42px;background:linear-gradient(135deg,#28204d,#104253)}.game-card strong,.game-card small{display:block;padding:0 11px}.game-card strong{padding-top:10px}.game-card small{padding-bottom:12px;padding-top:4px;color:#9ba8c4}.game-screen-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}.game-screen-head h3{margin:0}.profile-avatar{width:92px;height:92px;border-radius:50%;object-fit:cover;background:#293752;border:3px solid #8b5cf6;display:block;margin:0 auto 10px}.profile-name{text-align:center;font-size:20px;font-weight:800;margin:0 0 18px}.ai-fab{position:fixed;right:16px;bottom:92px;z-index:50;width:56px;height:56px;border-radius:50%;padding:0;background:linear-gradient(135deg,#8b5cf6,#22c8e5);box-shadow:0 8px 25px #0009;font-size:25px;touch-action:none}.ai-chat{position:fixed;right:14px;bottom:158px;z-index:51;width:min(340px,calc(100vw - 28px));height:390px;max-height:65vh;background:#111827;border:1px solid #53617e;border-radius:18px;box-shadow:0 18px 55px #000b;display:flex;flex-direction:column;overflow:hidden}.ai-chat[hidden]{display:none}.ai-chat-head{display:flex;justify-content:space-between;align-items:center;padding:12px;background:#1b2740}.ai-chat-body{padding:12px;overflow:auto;flex:1;color:#dce5f5;font-size:13px}.ai-chat-foot{display:flex;gap:6px;padding:9px}.ai-chat-foot input{min-width:0}.ai-chat-foot button{padding:10px}.video-actions{display:flex;flex-wrap:wrap;gap:6px;padding:10px}.video-actions button{flex:1;padding:8px 5px;font-size:12px}.video-actions button.active{background:#5b3c9c}.home-search-results{margin-top:10px}
+    .main-menu{display:none!important}.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:7px 4px calc(7px + env(safe-area-inset-bottom));background:#080d1af5;border-top:1px solid #34415f;backdrop-filter:blur(18px)}
+    .bottom-nav button{min-width:0;padding:8px 3px;border:0;border-radius:8px;background:transparent;color:#dbe4f5;font-size:10px;line-height:1.2;white-space:normal;overflow-wrap:anywhere}
+    .bottom-nav button.active{background:#28345a;color:#fff}.bottom-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}.bottom-nav .nav-symbol{font-size:23px;line-height:1.1}.bottom-nav button:first-child .nav-symbol{font-size:30px}.playlist-area{margin:18px 0 22px}.playlist-heading{font-size:19px;margin:0 0 12px}.playlist-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.playlist-card{display:flex;align-items:center;gap:10px;min-width:0;min-height:76px;padding:0;background:#292929;border:0;border-radius:8px;text-align:left;overflow:hidden}.playlist-card.active{outline:2px solid #22c55e;background:#333}.playlist-cover{width:76px;height:76px;flex:0 0 76px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;overflow:hidden;background:#343434}.playlist-cover img{width:100%;height:100%;object-fit:cover;min-width:0;min-height:0}.playlist-cover .cover-fallback{grid-column:1/-1;grid-row:1/-1;display:grid;place-items:center;font-size:28px;color:#cbd5e1;background:linear-gradient(135deg,#303030,#555)}.playlist-name{font-size:13px;font-weight:750;line-height:1.25;padding-right:8px;overflow-wrap:anywhere}.player{bottom:68px;padding:12px 14px}.player-inner{gap:9px;display:flex;align-items:center}.player-cover{width:54px;height:54px;flex:0 0 54px;border-radius:7px;object-fit:cover;background:#26314a}.player .now{flex:1;min-width:0}.player-controls{display:flex;align-items:center;gap:5px;flex:0 0 auto}.player-controls button{padding:7px 9px;border:0;background:transparent;font-size:18px;min-width:34px}.player-controls #playerToggle{font-size:22px;background:#28345a;border-radius:50%;width:44px;height:44px;padding:0}.player audio{display:none!important}
+    .muka-search-wrap{display:flex;gap:8px;align-items:center;background:#111827;border:1px solid #30394c;border-radius:28px;padding:5px 7px;margin:14px 0 10px}.muka-search-wrap input{border:0!important;box-shadow:none!important;background:transparent!important;min-width:0;padding:10px 13px}.muka-search-wrap button{border-radius:50%;width:42px;height:42px;padding:0;font-size:23px}.muka-search-tabs{display:flex;justify-content:center;gap:52px;border-bottom:1px solid #30394c;margin-bottom:14px}.muka-search-tabs span{padding:10px 5px;color:#9ba8c4}.muka-search-tabs span.active{color:#fff;border-bottom:3px solid #ef4444}
+    .library-list{display:flex;flex-direction:column;gap:7px}.track-row{display:flex;align-items:center;gap:9px;padding:10px;background:#141d30;border:1px solid #293752;border-radius:11px;min-width:0}.track-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.track-row button{padding:7px 9px;font-size:12px}.track-row.selected{border-color:#a78bfa;background:#292044;box-shadow:0 0 0 1px #a78bfa55}.track-row{user-select:none;-webkit-user-select:none;touch-action:pan-y}.selection-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px;margin:0 0 12px;background:#171f32;border:1px solid #8b5cf6;border-radius:12px}.selection-toolbar[hidden]{display:none}.selection-toolbar strong{flex:1}.selection-toolbar button{padding:8px 10px;font-size:12px}.selection-hint{color:#9ba8c4;font-size:12px;margin:0 0 10px}
+    .section-admin{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.section-admin input{min-width:120px}.section-admin button{padding:9px 11px;font-size:12px}.section-select-row{display:flex;align-items:center;gap:10px;padding:11px;margin:7px 0;background:#141d30;border:1px solid #293752;border-radius:11px;cursor:pointer}.section-select-row.selected{border-color:#a78bfa;background:#292044}.section-select-row input{flex:0 0 auto;min-width:0;width:18px;height:18px;margin:0;accent-color:#a78bfa}.section-select-row span{flex:1}.admin-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.empty-trash{background:#512432;border-color:#a33b58;color:#fff}.trash-toolbar{display:flex;justify-content:flex-end;margin:0 0 12px}
+    @media(max-width:600px){main{padding-bottom:205px}.player{padding:10px 12px}.player-cover{width:50px;height:50px;flex-basis:50px}.player-controls #playerToggle{width:42px;height:42px}.playlist-card{min-height:72px}.playlist-cover{width:72px;height:72px;flex-basis:72px}.playlist-name{font-size:12px}.bottom-nav button{font-size:10px}.player{bottom:70px;padding:9px 10px}.player-inner{flex-wrap:nowrap;min-height:48px}.player-cover{width:46px;height:46px;flex-basis:46px}.now{flex:1;min-width:0}.now strong{font-size:12px}.now small{font-size:10px}.player-controls{gap:1px}.player-controls button{min-width:32px;padding:6px;font-size:16px}.player-controls #playerToggle{width:38px;height:38px}}
+
+    #profilePhotoInput{display:none!important}
+    #gameScreen{position:fixed!important;inset:0!important;z-index:80!important;display:block;overflow:auto;background:radial-gradient(ellipse at 20% 0%,#28204d,#08101d 65%);padding:18px 16px 30px!important;margin:0!important;border:0!important;border-radius:0!important;max-width:none!important}
+    #gameScreen[hidden]{display:none!important}#gameScreen .game-screen-head{position:sticky;top:0;background:#0c1424ed;padding:10px 0;z-index:2}
+    .profile-name-row{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}.profile-name-row h3{margin:0}.profile-name-edit{padding:7px 10px;font-size:12px}.profile-edit-row{display:flex;gap:8px;margin:12px 0}.profile-edit-row[hidden]{display:none}.profile-edit-row input{min-width:0}.profile-edit-row button{white-space:nowrap}
+    .online-links{display:flex;gap:7px;flex-wrap:wrap}.online-links a{display:inline-block;text-decoration:none;color:white;background:#202a41;border:1px solid #435273;border-radius:10px;padding:8px 10px;font-size:12px}
+  </style>
+</head>
+<body>
+<header><span class="logo">♫</span><h1>FLORES MUSIC</h1><small id="connection">Verificando conexão…</small><button id="adminTopButton" type="button" aria-label="Área administrativa" title="Área administrativa" style="padding:8px 10px;font-size:12px;background:#121a2a">⚙</button></header>
+<nav id="mainMenu" class="bottom-nav" aria-label="Navegação principal">
+  <button type="button" data-page="home" class="active"><span class="nav-symbol">⌂</span><span>Início</span></button>
+  <button type="button" data-page="search"><span class="nav-symbol">⌕</span><span>Buscar</span></button>
+  <button type="button" data-page="games"><span class="nav-symbol">🎮</span><span>Jogos</span></button>
+  <button type="button" data-page="videos"><span class="nav-symbol">▶</span><span>Vídeos</span></button>
+  <button type="button" data-page="profile"><span class="nav-symbol">👤</span><span>Perfil</span></button>
+</nav>
+<section id="accountPanel" class="account-panel" hidden>
+  <div class="panel-head"><h3 id="panelTitle">Meu perfil</h3><button id="closePanel" type="button">Fechar ✕</button></div>
+  <div id="panelBody"></div>
+</section>
+<main>
+  <section class="hero"><h2>Sua música. Seus vídeos.</h2><p>Uma biblioteca para ouvir e assistir online ou offline.</p></section>
+  <div class="tools">
+    <input id="search" type="search" placeholder="Pesquisar músicas e vídeos…">
+    <button id="sync" class="primary" type="button">Sincronizar</button>
+  </div>
+  <section class="upload-panel" aria-label="Enviar arquivos">
+    <h3>Adicionar do dispositivo</h3>
+    <p>Escolha músicas ou vídeos salvos no seu celular ou computador.</p>
+    <input id="mediaFiles" type="file" accept="audio/*,video/*" multiple>
+    <button id="uploadBtn" class="primary" type="button">Enviar para a biblioteca</button>
+    <div id="uploadStatus" role="status" aria-live="polite"></div>
+  </section>
+  <div class="tabs">
+    <button class="active" data-tab="audio">Música</button>
+    <button data-tab="video">Vídeos</button>
+    <button data-tab="saved">Baixadas</button>
+    <button data-tab="trash" hidden>🗑️ Lixeira</button>
+  </div>
+  <section class="playlist-area" aria-label="Playlists">
+    <h3 class="playlist-heading">Suas playlists</h3>
+    <div id="customSections" class="playlist-grid"></div>
+  </section>
+  <div id="status">Configure o Supabase para carregar sua biblioteca online.</div>
+  <div id="trashToolbar" class="trash-toolbar" hidden><button type="button" class="empty-trash" id="emptyTrashBtn">Esvaziar lixeira</button></div>
+  <div id="selectionToolbar" class="selection-toolbar" hidden><strong id="selectionCount">0 selecionadas</strong><select id="sectionTargetSelect" aria-label="Escolher seção" hidden style="max-width:180px;min-width:130px;padding:8px;background:#101729;color:white;border:1px solid #34415f;border-radius:9px"><option value="">Escolher seção</option></select><button type="button" id="assignSectionBtn" hidden>Adicionar à seção</button><button type="button" id="cancelSelectionBtn">Cancelar</button><button type="button" id="restoreSelectedBtn" hidden>Restaurar</button><button type="button" id="moveSelectedBtn">Mover para lixeira</button><button type="button" id="deleteSelectedBtn" class="empty-trash" hidden>Excluir selecionadas</button></div>
+  <p id="selectionHint" class="selection-hint" hidden>Toque nas outras músicas para selecionar. Toque em Cancelar para sair.</p>
+  <div id="library" class="grid"></div>
+  <video id="videoPlayer" controls playsinline hidden></video>
+  <section id="page-search" class="app-page" hidden><div class="hero"><h2>Buscar músicas</h2><p>Pesquise pelo nome da música ou do artista.</p></div><div class="muka-search-wrap"><input id="onlineSearchInput" type="search" placeholder="Pesquisar música ou artista…" autocomplete="off"><button id="onlineSearchBtn" class="primary" type="button" aria-label="Pesquisar">⌕</button></div><div class="muka-search-tabs"><span class="active">Música</span><span>Vídeo</span></div><div id="onlineSearchStatus" class="muted">Digite e toque em ⌕ para buscar na sua biblioteca e no YouTube.</div><div id="onlineSearchResults" class="library-list"></div><h3>Músicas do YouTube</h3><button id="ytTrendingBtn" type="button">🔥 Em alta no Brasil</button><div id="ytPlayer"></div><div id="ytStatus" class="muted" role="status"></div><div id="ytResults" class="library-list"></div></section>
+  <section id="page-videos" class="app-page" hidden><div class="hero"><h2>Vídeos</h2><p>Vídeos publicados no Mercado Família Flores aparecem aqui automaticamente.</p></div><div id="sharedVideosStatus" class="muted">Conectando ao catálogo compartilhado…</div><div id="sharedVideosGrid" class="grid"></div></section>
+  <section id="page-games" class="app-page" hidden><div class="hero"><h2>Galeria de jogos</h2><p>Jogos offline disponíveis mesmo sem internet.</p></div><div id="gameGallery" class="game-gallery"><button class="game-card" data-open-game="memory"><span class="game-art">🧠</span><strong>Jogo da memória</strong><small><span class="badge">OFFLINE</span> Encontre os pares</small></button><button class="game-card" data-open-game="tic"><span class="game-art">⭕</span><strong>Jogo da velha</strong><small> <span class="badge">OFFLINE</span> Contra o computador</small></button><button class="game-card" data-open-game="snake"><span class="game-art">🐍</span><strong>Cobrinha</strong><small><span class="badge">OFFLINE</span> Colete pontos</small></button><button class="game-card" data-open-game="math"><span class="game-art">🧮</span><strong>Desafio de matemática</strong><small><span class="badge">OFFLINE</span> Resolva contas</small></button><button class="game-card" data-open-game="reaction"><span class="game-art">⚡</span><strong>Teste de reflexo</strong><small><span class="badge">OFFLINE</span> Toque rápido</small></button><button class="game-card" data-open-game="color"><span class="game-art">🎨</span><strong>Memória de cores</strong><small><span class="badge">OFFLINE</span> Repita a sequência</small></button></div><div id="gameScreen" hidden><div class="game-screen-head"><button type="button" id="backGameGallery">← Voltar</button><h3 id="gameScreenTitle">Jogo</h3><button type="button" id="gameSoundToggle" aria-pressed="true">🔊 Som ligado</button></div><div id="gameArea" class="upload-panel"></div><p id="gameScore" class="muted">Pontuação salva neste aparelho.</p></div></section>
+  <section id="page-profile" class="app-page" hidden><div class="hero"><h2>Meu perfil</h2><p>Sua conta, seus vídeos e sua biblioteca.</p></div><div id="profilePageAccount" class="upload-panel"><img id="profileAvatar" class="profile-avatar" alt="Foto do perfil"><div style="text-align:center"><button class="primary" id="addProfilePhotoBtn" type="button" hidden>Adicionar foto de perfil</button><input id="profilePhotoInput" type="file" accept="image/*" hidden></div><div class="profile-name-row"><h3 id="profileDisplayName" class="profile-name">Visitante</h3><button type="button" id="editProfileNameBtn" class="profile-name-edit">✎ Editar nome</button></div><div id="profileNameEditRow" class="profile-edit-row" hidden><input id="profileNameInput" maxlength="40" placeholder="Seu nome"><button type="button" id="saveProfileNameBtn" class="primary">Salvar</button><button type="button" id="cancelProfileNameBtn">Cancelar</button></div><p id="profileEmail" style="text-align:center">Entre para acessar sua conta.</p><button class="primary wide" id="openAccountProfile" type="button">Entrar / Criar conta</button><p id="profilePhotoStatus" class="muted" style="text-align:center"></p></div><div class="upload-panel"><h3>Vídeos curtidos</h3><div id="likedVideosList" class="grid"><p class="empty">Os vídeos curtidos aparecerão aqui.</p></div></div><div id="profileUploadMount"></div><div class="upload-panel"><h3>Minha biblioteca</h3><p>Playlists, músicas enviadas e arquivos baixados.</p><button class="primary" id="openMyLibrary" type="button">Abrir minha biblioteca</button><button type="button" id="openHistoryProfile">Histórico</button><button type="button" id="openDownloadsProfile">Downloads</button></div></section>
+</main>
+<div class="player">
+  <div class="player-inner">
+    <img id="playerCover" class="player-cover" alt="Capa da música" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2326314a'/%3E%3Ctext x='32' y='43' font-size='36' text-anchor='middle' fill='white'%3E%E2%99%AB%3C/text%3E%3C/svg%3E">
+    <div class="now"><strong id="nowTitle">Nada tocando</strong><small id="nowSub">Escolha uma música da biblioteca</small></div>
+    <div class="player-controls"><button id="playerPrevious" type="button" aria-label="Música anterior">⏮</button><button id="playerToggle" type="button" aria-label="Reproduzir">▶</button><button id="playerNext" type="button" aria-label="Próxima música">⏭</button></div>
+    <audio id="audioPlayer" preload="metadata"></audio>
+  </div>
+</div>
+<script>
+/*
+  CONFIGURAÇÃO:
+  1) Crie uma tabela public.media com:
+     id (uuid), title (text), type (text: 'audio' ou 'video'),
+     storage_path (text), cover_url (text, opcional), created_at (timestamptz).
+  2) Crie um bucket público no Supabase Storage chamado "media".
+  3) Coloque sua URL e sua chave publishable/anon abaixo.
+  4) Os arquivos no bucket devem estar no caminho indicado em storage_path.
+  Nunca coloque a chave service_role neste HTML.
+*/
+const SUPABASE_URL = "https://zlvawybbryqgsxqxhtrm.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_KpiuVnIuxa1yd1pFkybR1A_gILLL_C6";
+const BUCKET = "media";
+const TABLE = "media";
+const db = (window.supabase && SUPABASE_URL.startsWith("https://") &&
+            !SUPABASE_URL.includes("COLE_AQUI") && !SUPABASE_ANON_KEY.includes("COLE_AQUI"))
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+const $ = id => document.getElementById(id);
+const audio = $("audioPlayer"), video = $("videoPlayer");
+// Garante uma única reprodução de áudio/vídeo por vez, inclusive prévias da busca online.
+document.addEventListener("play",e=>{if(!(e.target instanceof HTMLMediaElement))return;document.querySelectorAll("audio,video").forEach(m=>{if(m!==e.target&&!m.paused){m.pause();}});},true);
+let records = [], tab = "audio";
+let currentUser = null, currentAdmin = null, downloadTasks = [];
+let pendingSignupEmail = null;
+let sectionRows = [], activeSectionId = null, sectionMediaIds = new Set();
+// Fila de reprodução independente da tela atual: quando uma playlist começa,
+// o player fica limitado aos IDs dela até outra música ser escolhida manualmente.
+let playlistPlaybackIds = null, currentPlayingId = null;
+let playbackMode="library";
+const selectedSections = new Set();
+const DB_NAME = "flores-music-offline";
+function openLocalDB(){return new Promise((resolve,reject)=>{
+  const req=indexedDB.open(DB_NAME,1);
+  req.onupgradeneeded=()=>req.result.createObjectStore("files",{keyPath:"id"});
+  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+});}
+async function savedFiles(){const d=await openLocalDB();return new Promise((res,rej)=>{
+  const r=d.transaction("files").objectStore("files").getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);
+});}
+async function saveOffline(item){
+  try{
+    const response=await fetch(item.url);if(!response.ok)throw Error("Não foi possível baixar o arquivo.");
+    const blob=await response.blob();const d=await openLocalDB();
+    await new Promise((res,rej)=>{const tx=d.transaction("files","readwrite");tx.objectStore("files").put({...item,blob});tx.oncomplete=res;tx.onerror=()=>rej(tx.error);});
+    render();$("status").textContent="Arquivo salvo para uso offline.";
+  }catch(e){alert("Falha ao baixar: "+e.message);}
+}
+async function uploadSelectedFiles(){
+  const input=$("mediaFiles"), button=$("uploadBtn"), status=$("uploadStatus");
+  const files=Array.from(input.files||[]);
+  if(!db){status.textContent="Supabase ainda não está configurado neste HTML. Preencha a URL e a chave pública.";return;}
+  if(!currentUser){status.textContent="Para enviar músicas, entra ou cria uma conta no menu Perfil.";openPanel("profile");return;}
+  if(!files.length){status.textContent="Escolha pelo menos um arquivo primeiro.";return;}
+  button.disabled=true;button.textContent="Enviando…";
+  let sent=0;const errors=[];
+  try{
+    for(const file of files){
+      const isAudio=file.type.startsWith("audio/");
+      const isVideo=file.type.startsWith("video/");
+      if(!isAudio&&!isVideo){errors.push(`${file.name}: formato não reconhecido.`);continue;}
+      if(file.size===0){errors.push(`${file.name}: arquivo vazio.`);continue;}
+      if(file.size>250*1024*1024){errors.push(`${file.name}: maior que 250 MB.`);continue;}
+      status.textContent=`Enviando ${sent+1} de ${files.length}: ${file.name}`;
+      const safeName=file.name.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z0-9._-]/g,"_");
+      if(!currentUser){errors.push(`${file.name}: entre ou crie uma conta antes de enviar músicas.`);continue;}
+      const path=`${currentUser.id}/${isAudio?"musicas":"videos"}/${Date.now()}-${crypto.randomUUID()}-${safeName}`;
+      const {error:storageError}=await db.storage.from(BUCKET).upload(path,file,{contentType:file.type||"application/octet-stream",upsert:false});
+      if(storageError){errors.push(`${file.name}: falha no Storage — ${storageError.message}`);continue;}
+      const title=file.name.replace(/\.[^.]+$/,"");
+      const {error:dbError}=await db.from(TABLE).insert({title,type:isAudio?"audio":"video",storage_path:path,owner_id:currentUser.id});
+      if(dbError){
+        errors.push(`${file.name}: arquivo chegou ao Storage, mas não foi registrado na tabela — ${dbError.message}`);
+        continue;
+      }
+      sent++;
+    }
+    await loadLibrary();
+    status.textContent=`Concluído: ${sent} de ${files.length} arquivo(s) enviado(s).`+(errors.length?"\n\nProblemas:\n"+errors.join("\n"):"");
+    if(sent===files.length)input.value="";
+  }catch(e){status.textContent="Erro durante o envio: "+(e.message||e);}
+  finally{button.disabled=false;button.textContent="Enviar para a biblioteca";}
+}
+async function loadLibrary(){
+  if(!db){$("status").textContent="Falta configurar a URL e a chave pública do Supabase no HTML.";render();return;}
+  $("status").textContent="Carregando biblioteca…";
+  try{
+    const {data,error}=await db.from(TABLE).select("*").order("created_at",{ascending:false});
+    if(error)throw error;
+    records=await Promise.all((data||[]).map(async x=>{const {data:signed,error:signedError}=await db.storage.from(BUCKET).createSignedUrl(x.storage_path,3600);return {...x,url:!signedError?signed?.signedUrl:null};}));
+    const activeCount=records.filter(x=>!x.deleted_at).length;
+    const trashCount=records.filter(x=>!!x.deleted_at).length;
+    $("status").textContent=`${activeCount} arquivo(s) na biblioteca · ${trashCount} na lixeira.`;
+    renderSections();render();document.dispatchEvent(new Event("flores-library-updated"));
+  }catch(e){$("status").textContent="Erro ao carregar: "+e.message+" — exibindo arquivos já baixados.";render();}
+}
+function escapeHTML(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+let selectedTracks=new Set();
+let selectionMode=false;
+let longPressTimer=null;
+let longPressTriggered=false;
+let longPressTarget=null;
+
+function updateSelectionToolbar(){
+  const toolbar=$("selectionToolbar"),hint=$("selectionHint");
+  const count=selectedTracks.size;
+  toolbar.hidden=!selectionMode;
+  hint.hidden=!selectionMode;
+  $("selectionCount").textContent=`${count} selecionada(s)`;
+  const inTrash=tab==="trash";
+  const canAssign=!!currentAdmin && !inTrash && tab!=="saved" && sectionRows.length>0;
+  $("sectionTargetSelect").hidden=!selectionMode||!canAssign;
+  $("assignSectionBtn").hidden=!selectionMode||!canAssign;
+  $("restoreSelectedBtn").hidden=!inTrash;
+  $("moveSelectedBtn").hidden=inTrash;
+  $("deleteSelectedBtn").hidden=!inTrash;
+}
+function toggleTrackSelection(id){
+  const key=String(id);
+  if(selectedTracks.has(key))selectedTracks.delete(key);else selectedTracks.add(key);
+  selectionMode=true;
+  updateSelectionToolbar();
+  document.querySelectorAll(".track-row[data-track-id]").forEach(row=>{
+    row.classList.toggle("selected",selectedTracks.has(row.dataset.trackId));
+    row.setAttribute("aria-selected",selectedTracks.has(row.dataset.trackId)?"true":"false");
+  });
+}
+function cancelTrackSelection(){
+  selectedTracks.clear();selectionMode=false;updateSelectionToolbar();
+  document.querySelectorAll(".track-row.selected").forEach(row=>row.classList.remove("selected"));
+}
+async function performSelectedAction(action){
+  const ids=[...selectedTracks];
+  if(!ids.length){alert("Primeiro selecione pelo menos uma música.");return;}
+  const chosen=records.filter(x=>ids.includes(String(x.id)));
+  if(action==="move"){
+    if(!confirm(`Mover ${chosen.length} arquivo(s) para a lixeira?`))return;
+    const {error}=await db.from(TABLE).update({deleted_at:new Date().toISOString()}).in("id",chosen.map(x=>x.id));
+    if(error){alert("Não foi possível mover os arquivos: "+error.message);return;}
+  }else if(action==="restore"){
+    if(!confirm(`Restaurar ${chosen.length} arquivo(s)?`))return;
+    const {error}=await db.from(TABLE).update({deleted_at:null}).in("id",chosen.map(x=>x.id));
+    if(error){alert("Não foi possível restaurar: "+error.message);return;}
+  }else if(action==="delete"){
+    if(!confirm(`Excluir definitivamente ${chosen.length} arquivo(s)? Essa ação não pode ser desfeita.`))return;
+    const paths=chosen.map(x=>x.storage_path).filter(Boolean);
+    const {error:storageError}=await db.storage.from(BUCKET).remove(paths);
+    if(storageError){alert("Não foi possível apagar os arquivos: "+storageError.message);return;}
+    const {error:rowError}=await db.from(TABLE).delete().in("id",chosen.map(x=>x.id));
+    if(rowError){alert("Os arquivos foram removidos do armazenamento, mas os registros não foram apagados: "+rowError.message);return;}
+  }
+  cancelTrackSelection();
+  await loadLibrary();
+}
+async function render(){
+  const offline=await savedFiles();
+  let list=tab==="saved"?offline:records;
+  if(tab==="trash")list=records.filter(x=>!!x.deleted_at);
+  else if(tab==="all")list=records.filter(x=>!x.deleted_at);
+  else if(tab==="audio")list=records.filter(x=>x.type==="audio"&&!x.deleted_at);
+  else if(tab==="video")list=records.filter(x=>x.type==="video"&&!x.deleted_at);
+  if(activeSectionId && tab==="all")list=list.filter(x=>sectionMediaIds.has(String(x.id)));
+  const q=$("search").value.toLowerCase().trim();
+  const trashToolbar=$("trashToolbar");
+  if(trashToolbar){trashToolbar.hidden=tab!=="trash";const emptyBtn=$("emptyTrashBtn");if(emptyBtn)emptyBtn.onclick=emptyTrash;}
+  const normalizeSearch=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+  const words=normalizeSearch(q).split(/\s+/).filter(Boolean);
+  // Na busca da página inicial, também entram as músicas baixadas para ouvir offline.
+  if(tab==="audio" && q){const known=new Set(list.map(x=>String(x.id)));list=[...list,...offline.filter(x=>x.type!=="video"&&!known.has(String(x.id)))];}
+  list=list.filter(x=>{const title=normalizeSearch(x.title||"");const parts=title.split(/\s+/);return words.every(w=>parts.some(part=>part.startsWith(w))||title.includes(w));});
+  const visibleIds=new Set(list.map(x=>String(x.id)));
+  selectedTracks=new Set([...selectedTracks].filter(id=>visibleIds.has(id)));
+  if(!selectedTracks.size)selectionMode=false;
+  updateSelectionToolbar();
+  const sectionSelect=$("sectionTargetSelect");
+  if(sectionSelect){const previous=sectionSelect.value;sectionSelect.innerHTML="<option value=\"\">Escolher seção</option>"+sectionRows.map(x=>`<option value=\"${escapeHTML(x.id)}\">${escapeHTML(x.name)}</option>`).join("");if(sectionRows.some(x=>x.id===previous))sectionSelect.value=previous;}
+  $("library").className="library-list";
+  $("library").innerHTML=list.length?list.map(x=>{
+    const isSaved=offline.some(y=>y.id===x.id);
+    const inTrash=!!x.deleted_at;
+    const id=String(x.id).replace(/'/g,"\\'");
+    const selected=selectedTracks.has(String(x.id));
+    return `<div class="track-row ${selected?"selected":""}" data-track-id="${escapeHTML(x.id)}" role="button" tabindex="0" aria-selected="${selected}">${x.cover_url?`<img src="${escapeHTML(x.cover_url)}" alt="" style="width:42px;height:42px;object-fit:cover;border-radius:7px;pointer-events:none">`:`<span aria-hidden="true">${x.type==="video"?"▶":"♫"}</span>`}<span class="track-title" title="${escapeHTML(x.title)}">${escapeHTML(x.title)}</span>${inTrash?`<button class="restore" data-action="restore" data-id="${escapeHTML(x.id)}">Restaurar</button>`:`<button data-action="play" data-id="${escapeHTML(x.id)}">▶</button>${!isSaved&&x.url?`<button data-action="download" data-id="${escapeHTML(x.id)}">↓</button>`:""}`}</div>`;
+  }).join(""):`<div class="empty">${tab==="trash"?"A lixeira está vazia.":"Nenhum arquivo nesta seção ainda."}</div>`;
+}
+async function moveToTrash(id){
+  if(!db)return;
+  const item=records.find(x=>String(x.id)===String(id));if(!item)return;
+  if(!confirm(`Mover “${item.title}” para a lixeira?`))return;
+  const {error}=await db.from(TABLE).update({deleted_at:new Date().toISOString()}).eq("id",id);
+  if(error){alert("Não foi possível mover para a lixeira: "+error.message);return;}
+  await loadLibrary();
+}
+async function restoreItem(id){
+  if(!db)return;
+  const {error}=await db.from(TABLE).update({deleted_at:null}).eq("id",id);
+  if(error){alert("Não foi possível restaurar: "+error.message);return;}
+  await loadLibrary();
+}
+async function deletePermanently(id){
+  if(!db)return;
+  const item=records.find(x=>String(x.id)===String(id));if(!item)return;
+  if(!confirm(`Excluir DEFINITIVAMENTE “${item.title}”? O arquivo também será apagado do armazenamento e não poderá ser restaurado.`))return;
+  const {error:storageError}=await db.storage.from(BUCKET).remove([item.storage_path]);
+  if(storageError){alert("O arquivo não foi apagado do armazenamento: "+storageError.message);return;}
+  const {error:rowError}=await db.from(TABLE).delete().eq("id",id);
+  if(rowError){alert("O arquivo foi removido do armazenamento, mas o registro não foi apagado: "+rowError.message);return;}
+  await loadLibrary();
+}
+async function uploadCover(id,input){
+  const file=input.files&&input.files[0];
+  if(!file)return;
+  if(!file.type.startsWith("image/")){alert("Escolha uma imagem para a capa.");input.value="";return;}
+  if(file.size>8*1024*1024){alert("A imagem deve ter no máximo 8 MB.");input.value="";return;}
+  if(!db){alert("Não foi possível conectar ao Supabase.");input.value="";return;}
+  const item=records.find(x=>String(x.id)===String(id));
+  if(!item){alert("Não encontrei essa música na biblioteca.");input.value="";return;}
+  const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
+  const path=`capas/${Date.now()}-${crypto.randomUUID()}.${ext}`;
+  try{
+    const {error:uploadError}=await db.storage.from(BUCKET).upload(path,file,{contentType:file.type,upsert:false});
+    if(uploadError)throw uploadError;
+    const coverUrl=db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+    const {error:updateError}=await db.from(TABLE).update({cover_url:coverUrl}).eq("id",id);
+    if(updateError)throw updateError;
+    await loadLibrary();
+    alert("Capa atualizada com sucesso!");
+  }catch(e){alert("Não foi possível salvar a capa: "+(e.message||e));}
+  finally{input.value="";}
+}
+async function playItem(id, keepPlaylistIds=undefined){
+  audio.pause();video.pause();
+  const local=(await savedFiles()).find(x=>String(x.id)===String(id));
+  const item=local||records.find(x=>String(x.id)===String(id));if(!item)return;
+  currentPlayingId=String(item.id);playbackMode="library";
+  // Clique dentro de uma playlist inicia uma fila fechada; avanço automático
+  // preserva essa fila mesmo se o usuário navegar para outra tela.
+  playlistPlaybackIds=keepPlaylistIds===undefined
+    ? (activeSectionId && sectionMediaIds.has(String(item.id)) ? [...sectionMediaIds].map(String) : null)
+    : (keepPlaylistIds ? [...keepPlaylistIds].map(String) : null);
+  const src=local?URL.createObjectURL(local.blob):item.url;
+  addHistory(item);
+  $("nowTitle").textContent=item.title;$("nowSub").textContent=local?"Reprodução offline":(item.artist||item.ownerName||"Flores Music");
+  $("playerCover").src=item.cover_url||item.artworkUrl100||item.cover||"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2326314a'/%3E%3Ctext x='32' y='43' font-size='36' text-anchor='middle' fill='white'%3E%E2%99%AB%3C/text%3E%3C/svg%3E";
+  updateFloresMediaMetadata(item);
+  if(item.type==="video"){
+    audio.pause();video.hidden=false;video.src=src;video.play().catch(()=>{});
+    video.scrollIntoView({behavior:"smooth",block:"center"});
+  }else{
+    video.pause();video.hidden=true;video.removeAttribute("src");audio.src=src;audio.play().catch(()=>{});
+  }
+}
+function downloadItem(id){const item=records.find(x=>String(x.id)===String(id));if(item)saveOffline(item);}
+audio.addEventListener("ended",()=>{
+  
+  // Em playlist, nunca consulta nem cai na biblioteca geral.
+  if(playlistPlaybackIds){
+    const queue=records.filter(x=>x.type==="audio"&&!x.deleted_at&&playlistPlaybackIds.includes(String(x.id)));
+    if(!queue.length)return;
+    const current=queue.findIndex(x=>String(x.id)===String(currentPlayingId));
+    const next=queue[(current+1+queue.length)%queue.length];
+    playItem(next.id,playlistPlaybackIds);
+    return;
+  }
+  const queue=records.filter(x=>x.type==="audio"&&!x.deleted_at);
+  const current=queue.findIndex(x=>String(x.id)===String(currentPlayingId));
+  if(queue.length){const next=queue[(current+1+queue.length)%queue.length];playItem(next.id,null);}
+});
+renderSections();
+document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("[data-tab]").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");tab=b.dataset.tab;activeSectionId=null;sectionMediaIds.clear();renderSections();cancelTrackSelection();render();
+}));
+$("search").addEventListener("input",render);$("sync").addEventListener("click",loadLibrary);
+$("uploadBtn").addEventListener("click",uploadSelectedFiles);
+$("cancelSelectionBtn").addEventListener("click",cancelTrackSelection);
+$("moveSelectedBtn").addEventListener("click",()=>performSelectedAction("move"));
+$("restoreSelectedBtn").addEventListener("click",()=>performSelectedAction("restore"));
+$("deleteSelectedBtn").addEventListener("click",()=>performSelectedAction("delete"));
+$("assignSectionBtn").addEventListener("click",assignSelectedToSection);
+
+const libraryEl=$("library");
+libraryEl.addEventListener("pointerdown",e=>{
+  const row=e.target.closest(".track-row[data-track-id]");
+  if(!row||e.target.closest("button"))return;
+  longPressTriggered=false;longPressTarget=row;
+  clearTimeout(longPressTimer);
+  longPressTimer=setTimeout(()=>{
+    longPressTriggered=true;
+    if(!selectionMode)toggleTrackSelection(row.dataset.trackId);
+  },550);
+});
+["pointerup","pointercancel","pointerleave"].forEach(name=>libraryEl.addEventListener(name,()=>clearTimeout(longPressTimer)));
+libraryEl.addEventListener("contextmenu",e=>{
+  if(e.target.closest(".track-row"))e.preventDefault();
+});
+libraryEl.addEventListener("click",e=>{
+  const button=e.target.closest("button[data-action]");
+  if(button){
+    const id=button.dataset.id,action=button.dataset.action;
+    if(action==="play")playItem(id);
+    else if(action==="download")downloadItem(id);
+    else if(action==="restore")restoreItem(id);
+    return;
+  }
+  const row=e.target.closest(".track-row[data-track-id]");
+  if(!row)return;
+  if(longPressTriggered){longPressTriggered=false;return;}
+  if(selectionMode){toggleTrackSelection(row.dataset.trackId);return;}
+  playItem(row.dataset.trackId);
+});
+libraryEl.addEventListener("keydown",e=>{
+  if(e.key!=="Enter"&&e.key!==" ")return;
+  const row=e.target.closest(".track-row[data-track-id]");
+  if(!row)return;
+  e.preventDefault();
+  if(selectionMode)toggleTrackSelection(row.dataset.trackId);else playItem(row.dataset.trackId);
+});
+const historyKey="flores-music-history-v1";
+function getHistory(){try{return JSON.parse(localStorage.getItem(historyKey)||"[]")}catch{return []}}
+function addHistory(item){const h=getHistory().filter(x=>String(x.id)!==String(item.id));h.unshift({id:item.id,title:item.title,type:item.type,played_at:new Date().toISOString()});localStorage.setItem(historyKey,JSON.stringify(h.slice(0,100)));}
+function openPanel(view){
+  const panel=$("accountPanel"),body=$("panelBody");panel.hidden=false;
+  const titles={history:"Minhas músicas reproduzidas",explore:"Explorar",downloads:"Downloads em andamento",profile:"Meu perfil",admin:"Administrador"};$("panelTitle").textContent=titles[view]||"Flores Music";
+  if(view==="history"){
+    const h=getHistory();body.innerHTML=h.length?h.map(x=>`<div class="admin-row"><strong>${escapeHTML(x.title)}</strong><p class="muted">${x.type==="video"?"Vídeo":"Música"} · ${new Date(x.played_at).toLocaleString("pt-BR")}</p><button type="button" onclick="playItem('${String(x.id).replace(/'/g,"\\'")}')">▶ Tocar novamente</button></div>`).join(""):'<p>Nenhuma reprodução registrada neste aparelho.</p>';
+  }else if(view==="explore"){
+    body.innerHTML='<p>Explore toda a biblioteca pública do Flores Music. Use a lupa de pesquisa na página para encontrar uma música ou vídeo.</p><button class="wide" type="button" id="goLibrary">Ver biblioteca</button>';
+    $("goLibrary").onclick=()=>{panel.hidden=true;$("search").focus();window.scrollTo({top:0,behavior:"smooth"})};
+  }else if(view==="downloads"){
+    body.innerHTML=downloadTasks.length?downloadTasks.map((t,i)=>`<div class="admin-row"><strong>${escapeHTML(t.title)}</strong><p class="muted">${t.status}</p><button type="button" onclick="cancelDownload(${i})">✕ Cancelar</button></div>`).join(""):'<p>Nenhum download em andamento.</p><p class="muted">Os arquivos baixados aparecem na aba “Baixados”.</p>';
+  }else if(view==="profile"){
+    body.innerHTML=`${currentUser?`<p>Conta conectada: <strong>${escapeHTML(currentUser.email||"Cliente")}</strong></p><button type="button" id="signOutBtn">Sair da conta</button>`:`<h4>Conta de cliente</h4><p>Crie sua conta gratuita para enviar e guardar suas próprias músicas.</p><label for="profileEmail">E-mail</label><input id="profileEmail" type="email" autocomplete="username" placeholder="Seu e-mail"><label for="profilePassword">Senha</label><input id="profilePassword" type="password" autocomplete="new-password" placeholder="Crie uma senha (mínimo 6 caracteres)"><button class="primary wide" id="profileLogin" type="button">Entrar</button><button class="wide" id="profileSignup" type="button">Criar conta</button>`}<p id="profileMsg" class="muted"></p>`;
+    if(currentUser){$("signOutBtn").onclick=signOut;}
+    else {
+      $("profileLogin").onclick=()=>signIn($("profileEmail").value,$("profilePassword").value,"profileMsg");
+      $("profileSignup").onclick=()=>signUp($("profileEmail").value,$("profilePassword").value,"profileMsg");
+    }
+  }else if(view==="admin"){
+    if(currentAdmin){
+      body.innerHTML=`<p>Conectado como <strong>${escapeHTML(currentAdmin.username)}</strong> · ${escapeHTML(currentAdmin.role)}</p><h4>Gerenciar seções da biblioteca</h4><div class="section-admin"><input id="newSectionName" maxlength="35" placeholder="Nome da nova seção"><button class="primary" id="addSectionBtn" type="button">Criar seção</button></div><div id="adminSectionsList"></div><h4>Gerenciar músicas</h4><p class="muted">Para selecionar músicas, mantenha uma pressionada por um instante. Depois toque nas outras para selecionar várias.</p><button type="button" id="adminManageMusicBtn">Abrir biblioteca para gerenciar músicas</button><div class="admin-actions"><button type="button" class="danger" id="deleteSelectedSectionsBtn">Apagar selecionadas</button></div><h4>Gerenciar administradores</h4><div class="section-admin"><input id="newAdminEmail" type="email" autocomplete="off" placeholder="E-mail de uma conta já cadastrada"><button class="primary" id="addAdminBtn" type="button">Adicionar administrador</button></div><p class="muted">A pessoa precisa ter uma conta Flores Music criada. A permissão é validada no banco de dados.</p><div id="adminUsersList">Carregando administradores…</div><p id="adminUsersMsg" class="muted" role="status"></p><button type="button" id="adminSignOut">Sair</button>`;
+      loadAdminUsers();loadSections();renderAdminSections();$("addAdminBtn").onclick=addAdminByEmail;$("addSectionBtn").onclick=addSection;$("deleteSelectedSectionsBtn").onclick=deleteSelectedSections;$("adminSignOut").onclick=signOut;$("adminManageMusicBtn").onclick=()=>{ $("accountPanel").hidden=true; tab="all"; document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab==="all")); cancelTrackSelection(); render(); window.scrollTo({top:document.querySelector(".tabs").offsetTop,behavior:"smooth"}); };
+    }else{
+      body.innerHTML='<p>Entrada independente do login de clientes. Usa somente a conta administrativa autorizada.</p><label for="adminEmail">E-mail do administrador</label><input id="adminEmail" type="email" autocomplete="username" placeholder="E-mail do administrador"><label for="adminPassword">Senha administrativa</label><input id="adminPassword" type="password" autocomplete="current-password" placeholder="Senha"><button class="primary wide" id="adminLogin" type="button">Entrar no painel</button><p id="adminMsg" class="muted"></p>';
+      $("adminLogin").onclick=()=>signInAdmin($("adminEmail").value,$("adminPassword").value,"adminMsg");
+    }
+  }
+}
+async function refreshAuth(){
+  if(!db)return;
+  const {data:{session}}=await db.auth.getSession();
+  currentUser=session?.user||null;
+  // A sessão de cliente nunca abre o painel admin automaticamente.
+  // O administrador precisa passar pelo botão e pela verificação separada.
+  currentAdmin=null;
+}
+async function signIn(email,password,msgId){
+  const msg=$(msgId);if(!email||!password){msg.textContent="Informe e-mail e senha.";return;}
+  if(!db){msg.textContent="Supabase não está configurado.";return;}
+  msg.textContent="Entrando na conta…";
+  const {data,error}=await db.auth.signInWithPassword({email,password});
+  if(error){msg.textContent="Não foi possível entrar: confira e-mail e senha.";return;}
+  currentUser=data.user;currentAdmin=null;await loadLibrary();await loadSections();openPanel("profile");
+}
+async function signUp(email,password,msgId){
+  const msg=$(msgId);email=(email||"").trim();
+  if(!email||!password){msg.textContent="Informe e-mail e senha.";return;}
+  if(password.length<6){msg.textContent="A senha precisa ter pelo menos 6 caracteres.";return;}
+  if(!db){msg.textContent="Supabase não está configurado.";return;}
+  msg.textContent="Criando sua conta…";
+  const {data,error}=await db.auth.signUp({email,password});
+  if(error){msg.textContent="Não foi possível criar a conta: "+error.message;return;}
+  if(data.session){currentUser=data.user;currentAdmin=null;await loadLibrary();await loadSections();openPanel("profile");$("profileMsg").textContent="Conta criada e verificada! Bem-vindo ao Flores Music.";return;}
+  pendingSignupEmail=null;
+  msg.textContent="A conta foi criada, mas o Supabase não liberou a sessão. Confira se Confirm email está desativado em Authentication > Sign In / Providers > Email. Depois tente entrar com seu e-mail e senha.";
+}
+function showSignupCodeForm(email){
+  const body=$("panelBody");
+  body.innerHTML=`<h4>Verifique seu e-mail</h4><p>Enviamos um código numérico para <strong>${escapeHTML(email)}</strong>. Digite o código para ativar sua conta.</p><label for="signupOtp">Código de verificação</label><input id="signupOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Digite o código recebido"><button class="primary wide" id="verifySignupCode" type="button">Verificar código</button><button class="wide" id="resendSignupCode" type="button">Enviar outro código</button><button class="wide" id="backSignup" type="button">Voltar</button><p id="profileMsg" class="muted" aria-live="polite"></p>`;
+  $("verifySignupCode").onclick=verifySignupCode;
+  $("resendSignupCode").onclick=resendSignupCode;
+  $("backSignup").onclick=()=>{pendingSignupEmail=null;openPanel("profile");};
+  $("signupOtp").focus();
+}
+async function verifySignupCode(){
+  const msg=$("profileMsg"),token=($("signupOtp").value||"").replace(/\s/g,"");
+  if(!pendingSignupEmail){msg.textContent="Solicite um novo código criando sua conta novamente.";return;}
+  if(!/^\d{6,8}$/.test(token)){msg.textContent="Digite o código numérico recebido por e-mail.";return;}
+  msg.textContent="Verificando código…";
+  const {data,error}=await db.auth.verifyOtp({email:pendingSignupEmail,token,type:"signup"});
+  if(error){msg.textContent="Código inválido ou expirado. Confira o código ou solicite outro.";return;}
+  currentUser=data.user;currentAdmin=null;pendingSignupEmail=null;
+  await loadLibrary();await loadSections();openPanel("profile");
+  $("profileMsg").textContent="E-mail verificado! Sua conta Flores Music está pronta.";
+}
+async function resendSignupCode(){
+  const msg=$("profileMsg");
+  if(!pendingSignupEmail){msg.textContent="Não há verificação pendente.";return;}
+  msg.textContent="Enviando outro código…";
+  const {error}=await db.auth.resend({type:"signup",email:pendingSignupEmail});
+  msg.textContent=error?"Não foi possível reenviar o código: "+error.message:"Novo código enviado! Confira sua caixa de entrada e o spam.";
+}
+async function signInAdmin(email,password,msgId){
+  const msg=$(msgId);if(!email||!password){msg.textContent="Informe o e-mail e a senha administrativa.";return;}
+  if(!db){msg.textContent="Supabase não está configurado.";return;}
+  msg.textContent="Verificando acesso administrativo…";
+  const {data,error}=await db.auth.signInWithPassword({email,password});
+  if(error){msg.textContent="Acesso negado: confira os dados administrativos.";return;}
+  const {data:admin,error:adminError}=await db.from("admin_users").select("user_id,username,role").eq("user_id",data.user.id).maybeSingle();
+  if(adminError||!admin){await db.auth.signOut();currentUser=null;currentAdmin=null;msg.textContent="Esta conta não tem permissão de administrador.";return;}
+  currentUser=data.user;currentAdmin=admin;await loadLibrary();await loadSections();openPanel("admin");
+}
+async function signOut(){if(db)await db.auth.signOut();currentUser=null;currentAdmin=null;openPanel("profile");}
+async function loadAdminUsers(){
+  const target=$("adminUsersList");if(!target||!currentAdmin)return;
+  const {data,error}=await db.from("admin_users").select("user_id,username,role,created_at").order("created_at");
+  if(error){target.textContent="Não foi possível carregar os administradores. Execute o SQL complementar.";return;}
+  target.innerHTML="<h4>Administradores cadastrados</h4>"+(data||[]).map(x=>`<div class="admin-row"><strong>${escapeHTML(x.username||"Administrador")}</strong><p class="muted">${escapeHTML(x.role||"admin")}</p>${x.user_id!==currentUser?.id?`<button type="button" class="danger" data-remove-admin="${escapeHTML(x.user_id)}">Remover acesso</button>`:'<small class="muted">Sua conta atual</small>'}</div>`).join("");
+  target.querySelectorAll('[data-remove-admin]').forEach(btn=>btn.addEventListener('click',()=>removeAdmin(btn.dataset.removeAdmin)));
+}
+async function addAdminByEmail(){
+  const msg=$("adminUsersMsg"),email=$("newAdminEmail").value.trim().toLowerCase();if(!email){msg.textContent="Informe o e-mail da conta existente.";return;}
+  msg.textContent="Adicionando permissão…";const {data,error}=await db.rpc("flores_add_admin_by_email",{target_email:email});
+  if(error){msg.textContent="Não foi possível adicionar. Confira se o SQL complementar foi executado e se a conta já existe.";return;}
+  $("newAdminEmail").value="";msg.textContent="Permissão administrativa adicionada.";await loadAdminUsers();
+}
+async function removeAdmin(userId){
+  if(!currentAdmin||!userId||!confirm("Remover o acesso administrativo desta conta?"))return;
+  const msg=$("adminUsersMsg");msg.textContent="Removendo permissão…";const {error}=await db.rpc("flores_remove_admin",{target_user_id:userId});
+  if(error){msg.textContent="Não foi possível remover. Confira o SQL complementar e as regras de segurança.";return;}
+  msg.textContent="Acesso administrativo removido.";await loadAdminUsers();
+}
+async function loadSections(){
+  if(!db)return;
+  const {data,error}=await db.from("music_sections").select("id,name,created_at").order("created_at",{ascending:true});
+  if(error){console.error("Falha ao carregar seções:",error.message);return;}
+  sectionRows=data||[];
+  if(activeSectionId&&!sectionRows.some(x=>x.id===activeSectionId)){activeSectionId=null;sectionMediaIds.clear();}
+  renderSections();renderAdminSections();updateSelectionToolbar();
+}
+async function renderSections(){
+  const el=$("customSections");if(!el)return;
+  if(!sectionRows.length){el.innerHTML='<div class="empty" style="grid-column:1/-1;padding:16px 0">Suas playlists aparecerão aqui.</div>';return;}
+  const cards=await Promise.all(sectionRows.map(async section=>{
+    const {data}=await db.from("media_sections").select("media_id").eq("section_id",section.id);
+    const ids=(data||[]).map(x=>String(x.media_id));
+    const covers=records.filter(x=>ids.includes(String(x.id))&&!x.deleted_at&&x.cover_url).slice(0,4);
+    const coverHtml=covers.length?covers.map(x=>`<img src="${escapeHTML(x.cover_url)}" alt="">`).join(""):'<span class="cover-fallback">♫</span>';
+    return `<button class="playlist-card ${activeSectionId===section.id?"active":""}" type="button" onclick="filterSection('${section.id}')" aria-label="Abrir playlist ${escapeHTML(section.name)}"><span class="playlist-cover">${coverHtml}</span><span class="playlist-name">${escapeHTML(section.name)}</span></button>`;
+  }));
+  el.innerHTML=cards.join("");
+}
+async function filterSection(id){
+  if(activeSectionId===id){activeSectionId=null;sectionMediaIds.clear();}
+  else{
+    activeSectionId=id;
+    const {data,error}=await db.from("media_sections").select("media_id").eq("section_id",id);
+    if(error){alert("Não foi possível abrir esta seção: "+error.message);activeSectionId=null;sectionMediaIds.clear();return;}
+    sectionMediaIds=new Set((data||[]).map(x=>String(x.media_id)));
+  }
+  tab="all";document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",false));
+  renderSections();cancelTrackSelection();render();
+}
+function renderAdminSections(){
+  const el=$("adminSectionsList");if(!el)return;
+  el.innerHTML=sectionRows.map(x=>`<div class="section-select-row ${selectedSections.has(x.id)?"selected":""}" role="button" tabindex="0" onclick="toggleSectionSelection('${x.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleSectionSelection('${x.id}')}" ><input type="checkbox" tabindex="-1" aria-label="Selecionar ${escapeHTML(x.name)}" ${selectedSections.has(x.id)?"checked":""} readonly><span>${escapeHTML(x.name)}</span></div>`).join("")||'<p class="muted">Nenhuma seção criada ainda.</p>';
+  const btn=$("deleteSelectedSectionsBtn");if(btn)btn.textContent=`Apagar selecionadas (${selectedSections.size})`;
+}
+function toggleSectionSelection(id){if(selectedSections.has(id))selectedSections.delete(id);else selectedSections.add(id);renderAdminSections();}
+async function deleteSelectedSections(){
+  if(!selectedSections.size){alert("Toque nas seções que deseja apagar primeiro.");return;}
+  if(!confirm(`Apagar ${selectedSections.size} seção(ões)? As músicas não serão apagadas.`))return;
+  const ids=[...selectedSections];
+  const {error}=await db.from("music_sections").delete().in("id",ids);
+  if(error){alert("Não foi possível apagar as seções: "+error.message);return;}
+  if(ids.includes(activeSectionId)){activeSectionId=null;sectionMediaIds.clear();}
+  selectedSections.clear();await loadSections();render();
+}
+async function addSection(){
+  const input=$("newSectionName"),name=(input?.value||"").trim();
+  if(!name)return alert("Digite o nome da seção.");
+  if(!currentAdmin)return alert("Somente administradores podem criar seções.");
+  const {error}=await db.from("music_sections").insert({name});
+  if(error){alert(error.code==="23505"?"Essa seção já existe.":"Não foi possível criar a seção: "+error.message);return;}
+  input.value="";await loadSections();
+}
+async function assignSelectedToSection(){
+  const sectionId=$("sectionTargetSelect").value,ids=[...selectedTracks];
+  if(!currentAdmin){alert("Somente administradores podem organizar as músicas.");return;}
+  if(!sectionId){alert("Escolha uma seção primeiro.");return;}
+  if(!ids.length){alert("Selecione pelo menos uma música.");return;}
+  const rows=ids.map(media_id=>({media_id,section_id:sectionId}));
+  const {error}=await db.from("media_sections").upsert(rows,{onConflict:"media_id,section_id",ignoreDuplicates:true});
+  if(error){alert("Não foi possível vincular as músicas: "+error.message);return;}
+  alert(`${ids.length} música(s) adicionada(s) à seção.`);cancelTrackSelection();
+  if(activeSectionId===sectionId)await filterSection(sectionId);
+}
+
+async function emptyTrash(){
+  const trashed=records.filter(x=>!!x.deleted_at);
+  if(!trashed.length){alert("A lixeira já está vazia.");return;}
+  if(!confirm(`Esvaziar a lixeira e excluir definitivamente ${trashed.length} arquivo(s)? Essa ação não pode ser desfeita.`))return;
+  if(!db){alert("Supabase não está conectado.");return;}
+  const paths=trashed.map(x=>x.storage_path).filter(Boolean);
+  const {error:storageError}=await db.storage.from(BUCKET).remove(paths);
+  if(storageError){alert("Não foi possível apagar os arquivos do armazenamento: "+storageError.message);return;}
+  const ids=trashed.map(x=>x.id);
+  const {error:rowError}=await db.from(TABLE).delete().in("id",ids);
+  if(rowError){alert("Os arquivos foram removidos do armazenamento, mas alguns registros não foram apagados: "+rowError.message);return;}
+  await loadLibrary();
+}
+function cancelDownload(index){const task=downloadTasks[index];if(task?.controller)task.controller.abort();downloadTasks.splice(index,1);openPanel("downloads")}
+async function saveOffline(item){
+  const controller=new AbortController();const task={title:item.title,status:"Baixando…",controller};downloadTasks.push(task);openPanel("downloads");
+  try{
+    const response=await fetch(item.url,{signal:controller.signal});if(!response.ok)throw Error("Não foi possível baixar o arquivo.");
+    const blob=await response.blob();const d=await openLocalDB();
+    await new Promise((res,rej)=>{const tx=d.transaction("files","readwrite");tx.objectStore("files").put({...item,blob});tx.oncomplete=res;tx.onerror=()=>rej(tx.error);});
+    task.status="Concluído";render();$("status").textContent="Arquivo salvo para uso offline.";
+  }catch(e){task.status=e.name==="AbortError"?"Cancelado":"Falha: "+e.message;if(e.name!=="AbortError")alert("Falha ao baixar: "+e.message);}
+  finally{downloadTasks=downloadTasks.filter(x=>x!==task);}
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(!b)return;document.querySelectorAll("[data-view]").forEach(x=>x.classList.toggle("active",x===b));if(b.dataset.view==="home"){ $("accountPanel").hidden=true;activeSectionId=null;sectionMediaIds.clear();tab="audio";document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x.dataset.tab==="audio"));renderSections();render();window.scrollTo({top:0,behavior:"smooth"});}else if(b.dataset.view==="library"){ $("accountPanel").hidden=true;document.querySelector(".playlist-area")?.scrollIntoView({behavior:"smooth",block:"start"});}else if(b.dataset.view==="explore"){ $("accountPanel").hidden=true;$("search").focus();window.scrollTo({top:0,behavior:"smooth"});}else openPanel(b.dataset.view);});
+
+$("closePanel").addEventListener("click",()=>$("accountPanel").hidden=true);
+function updateConnection(){$("connection").textContent=navigator.onLine?"Online":"Offline";}
+window.addEventListener("online",()=>{updateConnection();loadLibrary();});
+window.addEventListener("offline",updateConnection);
+updateConnection();refreshAuth().then(loadSections);loadLibrary();
+
+// Navegação real entre páginas: o conteúdo original é reaproveitado, sem duplicar IDs.
+(function setupIndependentPages(){
+  const main=document.querySelector('main'); if(!main)return;
+  const home=document.createElement('section');home.id='page-home';home.className='app-page';
+  const library=document.createElement('section');library.id='page-library';library.className='app-page';library.hidden=true;
+  const homeIds=['.hero','.tools'];
+  homeIds.forEach(sel=>{const el=main.querySelector(':scope > '+sel);if(el)home.appendChild(el)});
+  const upload=main.querySelector(':scope > .upload-panel');if(upload){const mount=document.getElementById('profileUploadMount');if(mount)mount.appendChild(upload);}
+  ['.tabs','#status','#trashToolbar','#selectionToolbar','#selectionHint','#videoPlayer'].forEach(sel=>{const el=main.querySelector(':scope > '+sel);if(el)library.appendChild(el)});
+  // A página inicial mostra primeiro as seções criadas pelo administrador e, logo abaixo, as músicas vinculadas.
+  const sections=main.querySelector(':scope > .playlist-area');if(sections)home.appendChild(sections);
+  const musicGrid=main.querySelector(':scope > #library');if(musicGrid)home.appendChild(musicGrid);
+  const downloaded=document.createElement('section');downloaded.className='home-section';downloaded.innerHTML='<h3>⬇ Músicas baixadas</h3><div id="homeDownloadedList" class="library-list"><p class="empty">Carregando músicas baixadas…</p></div>';
+  const searchResults=document.createElement('div');searchResults.id='homeSearchResults';searchResults.className='home-search-results';
+  home.append(downloaded,searchResults);
+  main.insertBefore(home,main.firstChild);main.insertBefore(library,home.nextSibling);
+  const nav=document.getElementById('mainMenu');const fresh=nav.cloneNode(true);nav.replaceWith(fresh);
+  async function renderHomeCollections(){
+    const downloadEl=document.getElementById('homeDownloadedList');if(!downloadEl)return;
+    const offline=await savedFiles();
+    downloadEl.innerHTML=offline.length?offline.filter(x=>x.type!=='video').map(x=>`<div class="track-row"><span>♫</span><span class="track-title">${escapeHTML(x.title||'Música')}</span><button type="button" data-home-play="${escapeHTML(x.id)}">▶</button></div>`).join(''):'<p class="empty">Nenhuma música baixada ainda.</p>';
+  }
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-home-play]');if(b){playItem(b.dataset.homePlay);return;}const row=e.target.closest('#homeSearchResults .track-row');if(row)playItem(row.dataset.trackId);});
+  document.getElementById('search')?.addEventListener('input',async()=>{const q=document.getElementById('search').value.trim(),target=document.getElementById('homeSearchResults');if(!target)return;if(!q){target.innerHTML='';return;}await render();const rows=[...document.querySelectorAll('#library .track-row')].map(x=>x.outerHTML);target.innerHTML='<div class="home-section"><h3>Resultados da biblioteca</h3><div class="library-list">'+(rows.join('')||'<p class="empty">Nenhuma música encontrada.</p>')+'</div></div>';});
+  function showPage(name){document.querySelectorAll('main > .app-page').forEach(p=>p.hidden=p.id!=='page-'+name);fresh.querySelectorAll('button[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name));document.getElementById('accountPanel').hidden=true;window.scrollTo({top:0,behavior:'smooth'});if(name==='profile'){syncProfilePage();loadSharedVideos();}if(name==='videos')loadSharedVideos();if(name==='home'){renderHomeCollections();renderSections();render();}if(name==='library'){renderSections();render();}}
+  fresh.addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(b)showPage(b.dataset.page)});
+  document.getElementById('adminTopButton')?.addEventListener('click',()=>openPanel('admin'));
+  document.getElementById('openAccountProfile')?.addEventListener('click',()=>openPanel('profile'));
+  document.getElementById('openMyLibrary')?.addEventListener('click',()=>showPage('library'));
+  document.getElementById('openHistoryProfile')?.addEventListener('click',()=>openPanel('history'));
+  document.getElementById('openDownloadsProfile')?.addEventListener('click',()=>openPanel('downloads'));
+  window.floresShowPage=showPage;
+  async function compressProfilePhoto(file){return new Promise((resolve,reject)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const canvas=document.createElement('canvas'),size=256;canvas.width=size;canvas.height=size;const scale=Math.max(size/img.width,size/img.height),w=img.width*scale,h=img.height*scale;canvas.getContext('2d').drawImage(img,(size-w)/2,(size-h)/2,w,h);URL.revokeObjectURL(url);canvas.toBlob(blob=>{if(!blob){reject(new Error('Não foi possível processar a foto.'));return;}const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob);},'image/jpeg',0.78);};img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Imagem inválida.'));};img.src=url;});}
+  document.getElementById('addProfilePhotoBtn')?.addEventListener('click',()=>{if(!currentUser){openPanel('profile');return;}document.getElementById('profilePhotoInput').click();});
+  document.getElementById('profilePhotoInput')?.addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;const status=document.getElementById('profilePhotoStatus');if(!currentUser||!db){status.textContent='Entre na sua conta para salvar a foto.';return;}if(!file.type.startsWith('image/')){status.textContent='Escolha uma imagem.';return;}if(file.size>8*1024*1024){status.textContent='A foto deve ter até 8 MB.';return;}status.textContent='Salvando foto…';try{const avatar_url=await compressProfilePhoto(file);const {error}=await db.auth.updateUser({data:{avatar_url}});if(error)throw error;currentUser=(await db.auth.getUser()).data.user;syncProfilePage();status.textContent='Foto de perfil atualizada.';}catch(err){status.textContent='Não foi possível salvar: '+err.message;}finally{e.target.value='';}});
+  document.getElementById('editProfileNameBtn')?.addEventListener('click',()=>{if(!currentUser){openPanel('profile');return;}const meta=currentUser.user_metadata||{};document.getElementById('profileNameInput').value=meta.full_name||meta.name||meta.display_name||currentUser.email?.split('@')[0]||'';document.getElementById('profileNameEditRow').hidden=false;});
+  document.getElementById('cancelProfileNameBtn')?.addEventListener('click',()=>{document.getElementById('profileNameEditRow').hidden=true;});
+  document.getElementById('saveProfileNameBtn')?.addEventListener('click',async()=>{const input=document.getElementById('profileNameInput'),status=document.getElementById('profilePhotoStatus'),name=input.value.trim();if(!name){status.textContent='Digite um nome.';return;}if(name.length>40){status.textContent='Use até 40 caracteres.';return;}try{const {error}=await db.auth.updateUser({data:{full_name:name,name,display_name:name}});if(error)throw error;currentUser=(await db.auth.getUser()).data.user;syncProfilePage();document.getElementById('profileNameEditRow').hidden=true;status.textContent='Nome atualizado na sua conta.';window.dispatchEvent(new Event('flores-profile-updated'));}catch(err){status.textContent='Não foi possível atualizar o nome: '+err.message;}});
+  function syncProfilePage(){const el=document.getElementById('profilePageAccount');if(!el)return;const u=currentUser,meta=u?.user_metadata||{};const name=meta.full_name||meta.name||meta.display_name||u?.email?.split('@')[0]||'Visitante';const avatar=meta.avatar_url||meta.picture||'';document.getElementById('profileDisplayName').textContent=name;document.getElementById('profileEmail').textContent=u?(u.email||'Conta conectada'):'Entre para acessar sua conta.';const img=document.getElementById('profileAvatar');img.src=avatar||'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="%23293752"/><circle cx="50" cy="36" r="19" fill="%23a78bfa"/><path d="M14 100c2-25 17-38 36-38s34 13 36 38" fill="%2322c8e5"/></svg>');const add=document.getElementById('addProfilePhotoBtn');if(add)add.hidden=!!avatar;document.getElementById('openAccountProfile').textContent=u?'Ver minha conta':'Entrar / Criar conta';const edit=document.getElementById('editProfileNameBtn');if(edit)edit.hidden=!u;}
+  window.addEventListener('flores-profile-updated',syncProfilePage);window.addEventListener('flores-profile-updated',renderHomeCollections);window.addEventListener('load',renderHomeCollections);document.addEventListener('flores-library-updated',renderHomeCollections);
+})();
+
+// Catálogo público compartilhado: leitura da mesma lista usada pelo Mercado Família Flores.
+let sharedFirebaseReady=null;
+async function loadSharedVideos(){
+ const status=$('sharedVideosStatus'),grid=$('sharedVideosGrid');if(!status||!grid)return;
+ status.textContent='Carregando vídeos publicados no Mercado Família Flores…';
+ try{
+  if(!window.floresSharedRead){await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('Firebase não respondeu. Confira a conexão compartilhada.')),10000);window.addEventListener('flores-firebase-ready',()=>{clearTimeout(timer);resolve();},{once:true});});}
+  const raw=await window.floresSharedRead('mercado/midiasUsuarios');
+  const rows=Array.isArray(raw)?raw:Object.values(raw||{});
+  const videos=rows.map(v=>v?({...v,url:v.url||v.mediaUrl||v.videoUrl||v.downloadURL||''}):null).filter(x=>x&&String(x.kind||'').toLowerCase()==='video'&&x.url).sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
+  grid.innerHTML=videos.length?videos.map((v,i)=>{const key=String(v.id||v.key||v.url);const liked=JSON.parse(localStorage.getItem('flores-liked-videos')||'[]').includes(key);const saved=JSON.parse(localStorage.getItem('flores-saved-videos')||'[]').includes(key);return `<article class="item video-card" data-video-key="${escapeHTML(key)}"><video controls playsinline preload="metadata" src="${escapeHTML(v.url)}"></video><div class="info"><strong>${escapeHTML(v.title||'Vídeo')}</strong><small>Publicado no Mercado Família Flores${v.ownerName?' · '+escapeHTML(v.ownerName):''}</small></div><div class="video-actions"><button type="button" data-video-action="like" class="${liked?'active':''}">${liked?'♥ Curtido':'♡ Curtir'}</button><button type="button" data-video-action="comment">💬 Comentar</button><button type="button" data-video-action="share">↗ Compartilhar</button><button type="button" data-video-action="save" class="${saved?'active':''}">${saved?'★ Salvo':'☆ Salvar'}</button><button type="button" data-video-action="download">↓ Baixar</button></div></article>`;}).join(''):'<p class="empty">Ainda não há vídeos publicados.</p>';
+  grid.onclick=async e=>{const b=e.target.closest('[data-video-action]');if(!b)return;const card=b.closest('[data-video-key]'),key=card?.dataset.videoKey;if(!key)return;const action=b.dataset.videoAction;if(action==='like'||action==='save'){const store=action==='like'?'flores-liked-videos':'flores-saved-videos';let arr=JSON.parse(localStorage.getItem(store)||'[]');arr=arr.includes(key)?arr.filter(x=>x!==key):[...arr,key];localStorage.setItem(store,JSON.stringify(arr));b.classList.toggle('active');b.textContent=action==='like'?(arr.includes(key)?'♥ Curtido':'♡ Curtir'):(arr.includes(key)?'★ Salvo':'☆ Salvar');if(action==='like')renderLikedVideos();}else if(action==='comment'){const value=prompt('Escreva seu comentário:');if(value?.trim()){const store='flores-video-comments-'+key;const arr=JSON.parse(localStorage.getItem(store)||'[]');arr.push({text:value.trim(),date:new Date().toISOString()});localStorage.setItem(store,JSON.stringify(arr));alert('Comentário salvo neste aparelho.');}}else if(action==='share'){const url=card.querySelector('video')?.src;if(navigator.share)navigator.share({title:'Flores Music',url}).catch(()=>{});else if(url)navigator.clipboard?.writeText(url).then(()=>alert('Link copiado.'));}else if(action==='download'){const v=card.querySelector('video');if(!v?.src)return;const a=document.createElement('a');a.href=v.src;a.download='video-flores-music.mp4';a.click();}};renderLikedVideos();
+  status.textContent=`${videos.length} vídeo(s) compartilhado(s).`;
+ }catch(e){status.textContent='Não foi possível carregar os vídeos compartilhados: '+e.message;}
+}
+
+
+function renderLikedVideos(){const el=$('likedVideosList');if(!el)return;const keys=JSON.parse(localStorage.getItem('flores-liked-videos')||'[]');const cards=[...document.querySelectorAll('#sharedVideosGrid [data-video-key]')].filter(c=>keys.includes(c.dataset.videoKey));el.innerHTML=cards.length?cards.map(c=>`<div class="item"><video controls playsinline preload="metadata" src="${escapeHTML(c.querySelector('video')?.src||'')}"></video><div class="info"><strong>${escapeHTML(c.querySelector('strong')?.textContent||'Vídeo curtido')}</strong></div></div>`).join(''):'<p class="empty">Nenhum vídeo curtido nesta sessão de biblioteca.</p>';}
+
+// Menu Buscar: pesquisa somente músicas reais já cadastradas na biblioteca do Flores Music.
+function runOnlineSearch(){const q=$('onlineSearchInput')?.value.trim().toLocaleLowerCase('pt-BR')||'',status=$('onlineSearchStatus'),grid=$('onlineSearchResults');if(!status||!grid)return;grid.innerHTML='';if(!q){status.textContent='Digite o nome de uma música ou artista.';return;}const matches=(records||[]).filter(x=>x.type==='audio'&&!x.deleted_at&&(`${x.title||''} ${x.artist||x.artist_name||''}`).toLocaleLowerCase('pt-BR').includes(q));if(!matches.length){status.textContent='Nenhuma música encontrada na sua biblioteca.';return;}status.textContent=`${matches.length} música(s) encontrada(s) na sua biblioteca.`;grid.innerHTML=matches.map(x=>`<div class="track-row" data-search-track="${escapeHTML(x.id)}"><img src="${escapeHTML(x.cover_url||x.artwork_url||'')}" alt="" style="width:48px;height:48px;object-fit:cover;border-radius:7px;background:#26314a"><span class="track-title">${escapeHTML(x.title||'Música')}<small style="display:block;color:#9ba8c4">${escapeHTML(x.artist||x.artist_name||'Artista')}</small></span><button type="button" data-search-play="${escapeHTML(x.id)}" aria-label="Reproduzir">▶</button></div>`).join('');}
+$('onlineSearchBtn')?.addEventListener('click',runOnlineSearch);$('onlineSearchInput')?.addEventListener('input',runOnlineSearch);$('onlineSearchInput')?.addEventListener('keydown',e=>{if(e.key==='Enter')runOnlineSearch()});$('onlineSearchResults')?.addEventListener('click',e=>{const b=e.target.closest('[data-search-play]');if(b)playItem(b.dataset.searchPlay);});
+$('playerToggle')?.addEventListener('click',()=>{if(audio.paused)audio.play().catch(()=>{});else audio.pause();});
+$('playerPrevious')?.addEventListener('click',()=>moveMediaSessionTrack(-1));
+$('playerNext')?.addEventListener('click',()=>moveMediaSessionTrack(1));
+audio.addEventListener('play',()=>{$('playerToggle').textContent='Ⅱ';$('playerToggle').setAttribute('aria-label','Pausar');if('mediaSession'in navigator)try{navigator.mediaSession.playbackState='playing'}catch(e){}});
+audio.addEventListener('pause',()=>{$('playerToggle').textContent='▶';$('playerToggle').setAttribute('aria-label','Reproduzir');if('mediaSession'in navigator)try{navigator.mediaSession.playbackState='paused'}catch(e){}});
+
+// Jogos locais/offline: memória, jogo da velha contra o computador e cobrinha.
+(function games(){const area=$('gameArea'),score=$('gameScore'),tabs=$('gameTabs')||document.createElement('div');if(!area)return;let current='memory',gameSoundOn=true,gameAudioCtx=null,gameMusicTimer=null;const getScore=()=>{try{return JSON.parse(localStorage.getItem('flores-game-scores')||'{}')}catch{return {}}};const saveScore=(k,v)=>{const s=getScore();s[k]=Math.max(s[k]||0,v);localStorage.setItem('flores-game-scores',JSON.stringify(s));score.textContent='Recordes neste aparelho — Memória: '+(s.memory||0)+' · Jogo da velha: '+(s.tic||0)+' · Cobrinha: '+(s.snake||0)};
+ function memory(){let vals=['♫','★','☀','♥','♫','★','☀','♥'].sort(()=>Math.random()-.5),open=[],done=new Set(),moves=0;area.innerHTML='<h3>Jogo da memória</h3><p>Encontre os pares.</p><div class="game-board memory-grid" id="memoryBoard"></div><button id="memoryAgain">Recomeçar</button>';const board=$('memoryBoard');function draw(){board.innerHTML=vals.map((v,i)=>`<button class="game-cell" data-i="${i}">${done.has(i)||open.includes(i)?v:'?'}</button>`).join('');}board.onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i;if(done.has(i)||open.includes(i)||open.length===2)return;open.push(i);if(open.length===2){moves++;if(vals[open[0]]===vals[open[1]]){open.forEach(x=>done.add(x));open=[];if(done.size===8)saveScore('memory',Math.max(1,100-moves));draw();}else{draw();setTimeout(()=>{open=[];draw()},650);}}else draw();};$('memoryAgain').onclick=memory;draw();}
+ function tic(){let b=Array(9).fill(''),ended=false;area.innerHTML='<h3>Jogo da velha</h3><p>Você é X. O computador é O.</p><div class="game-board" id="ticBoard" style="grid-template-columns:repeat(3,1fr)"></div><button id="ticAgain">Novo jogo</button>';const board=$('ticBoard');const winner=a=>{for(const [x,y,z] of [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]])if(a[x]&&a[x]===a[y]&&a[x]===a[z])return a[x];return a.every(Boolean)?'empate':null};function draw(){board.innerHTML=b.map((v,i)=>`<button class="game-cell" data-i="${i}">${v||'·'}</button>`).join('');}board.onclick=e=>{const i=+e.target.dataset.i;if(ended||!Number.isInteger(i)||b[i])return;b[i]='X';let w=winner(b);if(!w){let free=b.map((v,i)=>v?null:i).filter(x=>x!==null);if(free.length)b[free[Math.floor(Math.random()*free.length)]]='O';w=winner(b);}if(w){ended=true;if(w==='X')saveScore('tic',getScore().tic+1);setTimeout(()=>alert(w==='empate'?'Empate!':w==='X'?'Você venceu!':'O computador venceu!'),20);}draw();};$('ticAgain').onclick=tic;draw();}
+ function snake(){area.innerHTML='<h3>Cobrinha</h3><p>Use as setas do teclado ou os botões abaixo.</p><canvas id="snakeCanvas" width="300" height="300" style="width:min(100%,300px);display:block;margin:12px auto;background:#08101c;border:1px solid #34415f;border-radius:12px"></canvas><div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap"><button data-dir="up">↑</button><button data-dir="left">←</button><button data-dir="down">↓</button><button data-dir="right">→</button><button id="snakeAgain">Recomeçar</button></div>';const c=$('snakeCanvas'),ctx=c.getContext('2d');let body=[{x:7,y:7}],dir={x:1,y:0},food={x:3,y:4},points=0,dead=false,timer;function tick(){if(dead)return;const h={x:(body[0].x+dir.x+15)%15,y:(body[0].y+dir.y+15)%15};if(body.some(p=>p.x===h.x&&p.y===h.y)){dead=true;saveScore('snake',points);clearInterval(timer);score.textContent+=' · Fim de jogo: '+points;return;}body.unshift(h);if(h.x===food.x&&h.y===food.y){points++;food={x:Math.floor(Math.random()*15),y:Math.floor(Math.random()*15)}}else body.pop();ctx.clearRect(0,0,300,300);ctx.fillStyle='#35d399';body.forEach(p=>ctx.fillRect(p.x*20+1,p.y*20+1,18,18));ctx.fillStyle='#fb7185';ctx.fillRect(food.x*20+1,food.y*20+1,18,18);ctx.fillStyle='white';ctx.fillText('Pontos: '+points,8,14);}function change(d){if(d.x!==-dir.x||d.y!==-dir.y)dir=d;}area.querySelectorAll('[data-dir]').forEach(b=>b.onclick=()=>change(({up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}})[b.dataset.dir]));document.onkeydown=e=>{const d={ArrowUp:{x:0,y:-1},ArrowDown:{x:0,y:1},ArrowLeft:{x:-1,y:0},ArrowRight:{x:1,y:0}}[e.key];if(d){e.preventDefault();change(d)}};timer=setInterval(tick,160);$('snakeAgain').onclick=snake;tick();}
+ function gameTone(freq=520,duration=.09){if(!gameSoundOn)return;try{gameAudioCtx=gameAudioCtx||new (window.AudioContext||window.webkitAudioContext)();const o=gameAudioCtx.createOscillator(),gain=gameAudioCtx.createGain();o.frequency.value=freq;o.type='sine';gain.gain.value=.035;o.connect(gain);gain.connect(gameAudioCtx.destination);o.start();o.stop(gameAudioCtx.currentTime+duration);}catch(e){}}
+ function extraGame(g){
+  if(g==='math'){let points=0;function draw(){const a=2+Math.floor(Math.random()*9),b=2+Math.floor(Math.random()*9),ans=a+b;area.innerHTML=`<h2>🧮 Desafio de matemática</h2><p>Quanto é ${a} + ${b}?</p><div class="game-board"><button class="game-cell" data-a="${ans}">${ans}</button><button class="game-cell" data-a="${ans+1}">${ans+1}</button><button class="game-cell" data-a="${ans-1}">${ans-1}</button></div><p>Acertos: ${points}</p><button id="mathAgain">Nova pergunta</button>`;area.querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>{if(+x.dataset.a===ans){points++;gameTone(780,.12);draw();}else{gameTone(180,.18);x.textContent='Tente outra';}});$('mathAgain').onclick=draw;}draw();return;}
+  if(g==='reaction'){area.innerHTML='<h2>⚡ Teste de reflexo</h2><p>Toque quando o botão ficar verde.</p><button id="reactionStart">Começar</button><p id="reactionResult"></p>';const btn=$('reactionStart');let readyAt=0,timer=null;btn.onclick=()=>{clearTimeout(timer);btn.disabled=true;btn.textContent='Espere…';btn.style.background='';timer=setTimeout(()=>{btn.disabled=false;btn.textContent='TOQUE AGORA!';btn.style.background='#16a34a';readyAt=performance.now();btn.onclick=()=>{const ms=Math.round(performance.now()-readyAt);$('reactionResult').textContent='Seu tempo: '+ms+' ms';gameTone(850,.12);btn.textContent='Jogar novamente';btn.style.background='';btn.onclick=()=>extraGame('reaction');};},900+Math.random()*2300);};return;}
+  if(g==='color'){const colors=['🔴','🔵','🟢','🟡'];let seq=[],pos=0;function draw(){area.innerHTML=`<h2>🎨 Memória de cores</h2><p>Repita a sequência. Nível ${seq.length}</p><div class="game-board" style="grid-template-columns:repeat(2,1fr)">${colors.map(c=>`<button class="game-cell" data-c="${c}">${c}</button>`).join('')}</div><button id="colorNext">Começar / Próximo nível</button>`;area.querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>{if(x.dataset.c!==seq[pos]){seq=[];pos=0;$('gameScore').textContent='Sequência errada. Tente novamente.';gameTone(160,.2);return;}pos++;gameTone(500+pos*60,.08);if(pos===seq.length)$('gameScore').textContent='Correto! Nível '+seq.length;});$('colorNext').onclick=()=>{seq.push(colors[Math.floor(Math.random()*4)]);pos=0;draw();};}seq=[colors[Math.floor(Math.random()*4)]];draw();return;}
+ }
+ function show(g){current=g;gameTone(660,.12);tabs.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.game===g));if(g==='memory')memory();if(g==='tic')tic();if(g==='snake')snake();if(['math','reaction','color'].includes(g))extraGame(g);}
+ tabs.addEventListener('click',e=>{const b=e.target.closest('[data-game]');if(b)show(b.dataset.game)});
+ const gallery=$('gameGallery'),screen=$('gameScreen');
+ gallery?.addEventListener('click',e=>{const b=e.target.closest('[data-open-game]');if(!b)return;gallery.hidden=true;screen.hidden=false;const names={memory:'Jogo da memória',tic:'Jogo da velha',snake:'Cobrinha',math:'Desafio de matemática',reaction:'Teste de reflexo',color:'Memória de cores'};$('gameScreenTitle').textContent=names[b.dataset.openGame]||'Jogo';show(b.dataset.openGame);if(gameMusicTimer)clearInterval(gameMusicTimer);let note=0;const melody=[392,440,523,440,349,392,494,392];gameMusicTimer=setInterval(()=>{if(gameSoundOn)gameTone(melody[note++%melody.length],.16);},520);});
+ $('gameSoundToggle')?.addEventListener('click',()=>{gameSoundOn=!gameSoundOn;$('gameSoundToggle').textContent=gameSoundOn?'🔊 Som ligado':'🔇 Som desligado';$('gameSoundToggle').setAttribute('aria-pressed',String(gameSoundOn));gameTone(740,.12);});
+ $('backGameGallery')?.addEventListener('click',()=>{screen.hidden=true;gallery.hidden=false;area.innerHTML='';document.onkeydown=null;if(gameMusicTimer)clearInterval(gameMusicTimer);});
+ saveScore('memory',getScore().memory||0);
+})();
+
+// Controles de mídia do Android: notificação/tela bloqueada, capa, anterior e próxima.
+function updateFloresMediaMetadata(item){
+  if(item){const cover=item.cover_url||item.artworkUrl100||item.cover||item.image_url;if(cover&&$("playerCover"))$("playerCover").src=cover;}
+  if(!('mediaSession' in navigator) || typeof MediaMetadata==='undefined')return;
+  try{
+    const art=item?.cover_url||item?.cover||item?.artwork||item?.image_url||'';
+    const artwork=art?[{src:art,sizes:'96x96',type:'image/jpeg'},{src:art,sizes:'256x256',type:'image/jpeg'},{src:art,sizes:'512x512',type:'image/jpeg'}]:[];
+    navigator.mediaSession.metadata=new MediaMetadata({
+      title:item?.title||$('nowTitle').textContent||'Flores Music',
+      artist:item?.artist||item?.ownerName||$('nowSub').textContent||'Flores Music',
+      album:'Flores Music', artwork
+    });
+  }catch(e){console.warn('Não foi possível atualizar a capa da notificação:',e);}
+}
+async function moveMediaSessionTrack(direction){
+  try{
+    const offline=await savedFiles();
+    let queue;
+    if(playlistPlaybackIds){
+      const ids=new Set(playlistPlaybackIds.map(String));
+      queue=[...records.filter(x=>x.type==='audio'&&!x.deleted_at&&ids.has(String(x.id)))];
+      for(const item of offline)if(ids.has(String(item.id))&&!queue.some(x=>String(x.id)===String(item.id)))queue.push(item);
+    }else{
+      queue=[...records.filter(x=>x.type==='audio'&&!x.deleted_at)];
+      for(const item of offline)if(item.type!=='video'&&!queue.some(x=>String(x.id)===String(item.id)))queue.push(item);
+    }
+    if(!queue.length)return;
+    let index=queue.findIndex(x=>String(x.id)===String(currentPlayingId));
+    if(index<0)index=direction>0?-1:0;
+    const next=queue[(index+direction+queue.length)%queue.length];
+    await playItem(next.id,playlistPlaybackIds);
+  }catch(e){console.warn('Falha ao trocar faixa:',e);}
+}
+if('mediaSession' in navigator){
+  const session=navigator.mediaSession;
+  const setHandler=(action,handler)=>{try{session.setActionHandler(action,handler)}catch(e){}};
+  setHandler('play',()=>audio.play().catch(()=>{}));
+  setHandler('pause',()=>audio.pause());
+  setHandler('previoustrack',()=>moveMediaSessionTrack(-1));
+  setHandler('nexttrack',()=>moveMediaSessionTrack(1));
+  setHandler('seekbackward',details=>{audio.currentTime=Math.max(0,audio.currentTime-(details.seekOffset||10));});
+  setHandler('seekforward',details=>{if(Number.isFinite(audio.duration))audio.currentTime=Math.min(audio.duration,audio.currentTime+(details.seekOffset||10));});
+  audio.addEventListener('play',()=>{try{session.playbackState='playing';}catch(e){}});
+  audio.addEventListener('pause',()=>{try{session.playbackState='paused';}catch(e){}});
+  audio.addEventListener('ended',()=>{try{session.playbackState='none';}catch(e){}});
+}
+
+
+// Assistente flutuante: janela visual arrastável. Respostas reais exigem API segura no servidor.
+(function assistantWidget(){
+ const fab=document.createElement('button');fab.className='ai-fab';fab.type='button';fab.textContent='✦';fab.setAttribute('aria-label','Abrir assistente Flores');document.body.appendChild(fab);
+ const panel=document.createElement('section');panel.className='ai-chat';panel.hidden=true;panel.innerHTML='<div class="ai-chat-head"><strong>Assistente Flores</strong><button type="button" id="closeFloresAI">✕</button></div><div class="ai-chat-body" id="floresAIContent">Olá! Posso ajudar com dúvidas sobre como usar o Flores Music. Para respostas inteligentes completas, falta conectar um serviço de IA com chave protegida no servidor.</div><form class="ai-chat-foot" id="floresAIForm"><input id="floresAIInput" placeholder="Digite sua pergunta…" autocomplete="off"><button class="primary" type="submit">Enviar</button></form>';document.body.appendChild(panel);
+ fab.onclick=()=>panel.hidden=!panel.hidden;panel.querySelector('#closeFloresAI').onclick=()=>panel.hidden=true;panel.querySelector('#floresAIForm').onsubmit=e=>{e.preventDefault();const input=panel.querySelector('#floresAIInput'),body=panel.querySelector('#floresAIContent');const q=input.value.trim();if(!q)return;body.innerHTML+=' <p><b>Você:</b> '+escapeHTML(q)+'</p><p><b>Assistente:</b> A janela está pronta, mas a conexão com o serviço de inteligência artificial ainda precisa ser configurada com segurança.</p>';input.value='';body.scrollTop=body.scrollHeight;};
+ let drag=null;fab.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,left:fab.offsetLeft,top:fab.offsetTop};fab.setPointerCapture(e.pointerId);});fab.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;fab.style.left=Math.max(4,Math.min(innerWidth-60,drag.left+dx))+'px';fab.style.top=Math.max(4,Math.min(innerHeight-60,drag.top+dy))+'px';fab.style.right='auto';fab.style.bottom='auto';});fab.addEventListener('pointerup',()=>drag=null);fab.addEventListener('pointercancel',()=>drag=null);
+})();
+
+</script>
+<script>
+// Busca de músicas novas no YouTube (usa /api/buscar)
+(()=>{
+  const $=id=>document.getElementById(id), esc=window.escapeHTML||escapeHTML;
+  const input=$('onlineSearchInput'),status=$('ytStatus'),list=$('ytResults'),player=$('ytPlayer');
+  if(!input||!list)return;
+  let pedido=0;
+  const fechar=()=>{player.innerHTML='';};
+  async function buscar(q){
+    const n=++pedido;list.innerHTML='';
+    if(!navigator.onLine){status.textContent='A busca no YouTube precisa de internet.';return;}
+    status.textContent='Buscando…';
+    try{
+      const r=await fetch('/api/buscar?q='+encodeURIComponent(q));
+      const d=await r.json();
+      if(n!==pedido)return;
+      if(!r.ok)throw new Error(d.erro);
+      status.textContent=d.length?'':'Nada encontrado.';
+      list.innerHTML=d.map(m=>`<div class="track-row"><img src="${esc(m.capa)}" alt="" style="width:48px;height:48px;object-fit:cover;border-radius:7px"><div style="flex:1;min-width:0"><strong>${esc(m.titulo)}</strong><div class="muted">${esc(m.artista)}</div></div><button type="button" data-yt="${esc(m.id)}" aria-label="Reproduzir">▶</button></div>`).join('');
+    }catch(e){if(n===pedido)status.textContent=e.message||'Erro na busca.';}
+  }
+  const pesquisar=()=>{const q=input.value.trim();if(q)buscar(q);};
+  $('onlineSearchBtn').addEventListener('click',pesquisar);
+  input.addEventListener('keydown',e=>{if(e.key==='Enter')pesquisar();});
+  $('ytTrendingBtn').addEventListener('click',()=>buscar(''));
+  list.addEventListener('click',e=>{
+    const b=e.target.closest('[data-yt]');if(!b)return;
+    document.querySelectorAll('audio,video').forEach(m=>m.pause());
+    player.innerHTML=`<iframe src="https://www.youtube.com/embed/${encodeURIComponent(b.dataset.yt)}?autoplay=1&playsinline=1" title="Player do YouTube" allow="autoplay; encrypted-media; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="width:100%;aspect-ratio:16/9;min-height:200px;border:0;margin:10px 0"></iframe>`;
+    player.scrollIntoView({behavior:'smooth',block:'center'});
+  });
+  document.addEventListener('play',fechar,true);
+  document.addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(b&&b.dataset.page!=='search')fechar();},true);
+})();
+</script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import {getDatabase,ref,get} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+const app=initializeApp({apiKey:"AIzaSyAAPFyCcZR9xLCJ0WU0RYHSr3vdQmodgAw",authDomain:"portal-familia-flores-re-8ad87.firebaseapp.com",databaseURL:"https://portal-familia-flores-re-8ad87-default-rtdb.firebaseio.com",projectId:"portal-familia-flores-re-8ad87",storageBucket:"portal-familia-flores-re-8ad87.firebasestorage.app",messagingSenderId:"932432761698",appId:"1:932432761698:web:09215e3fe04224d87c923b"});
+const database=getDatabase(app);window.floresSharedRead=async path=>{const snap=await get(ref(database,path));return snap.exists()?snap.val():null;};window.dispatchEvent(new Event('flores-firebase-ready'));
+</script>
+</body>
+</html>

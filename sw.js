@@ -1,4 +1,4 @@
-const CACHE = 'floresmusic-shell-v1'; // aumente (v2, v3...) a cada atualização
+const CACHE = 'floresmusic-shell-v2'; // aumente (v2, v3...) a cada atualização
 const SHELL = ['/', '/index.html', '/manifest.json', '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png'];
 const CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
 
@@ -40,6 +40,9 @@ self.addEventListener('fetch', e => {
 
   // Resto de outros domínios (API e arquivos do Supabase) passa direto
   if (url.origin !== location.origin) return;
+
+  // A busca do YouTube nunca vem do cache
+  if (url.pathname.startsWith('/api/')) return;
 
   // Arquivos do próprio site: rede primeiro, cache se estiver offline
   e.respondWith(
